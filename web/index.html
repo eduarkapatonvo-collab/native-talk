@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm, patient teacher; Spanish guidance around English-only immersion.
+   IDEA: an American composition notebook: marble cover, ruled pages, a teacher's red pen.
+   PICTURE: the conversation written on ruled paper with red-pen fixes; the intonation melody drawn over the words.
+   COLOUR and TYPE: marble black/white, paper white, ballpoint blue, red pen, highlighter yellow; Atkinson Hyperlegible + Caveat.
+   LAYOUT: cover band with its label, sticky tabs, one column of paper up to 860px, composer pinned to the bottom. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e7e1,#0c0e12);--paper:light-dark(#fffefa,#161920);--line:light-dark(#cfdaf3,#232c40);
+--margin:light-dark(#efa3a3,#5b2b31);--ink:light-dark(#1a1e28,#ece9e1);--soft:light-dark(#5a6070,#a2a8b6);
+--blue:light-dark(#2140a3,#93b2ff);--red:light-dark(#c8262b,#ff7a76);--hl:light-dark(#ffe35a,#5d4f10);
+--card:light-dark(#ffffff,#1c2029);--bd:light-dark(#dde1e8,#2b3140);--ok:light-dark(#1d7a46,#6fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hand{font-family:Caveat,"Segoe Print",cursive;font-weight:700}
+.wrap{max-width:860px;margin:0 auto}
+.cover{position:relative;padding:22px max(4vw,14px) 20px;background:#111;overflow:hidden}
+.marble{position:absolute;inset:0;width:100%;height:100%}
+.label{position:relative;max-width:420px;margin:0 auto;background:#fff;color:#1a1e28;border:2px solid #111;border-radius:14px;padding:12px 18px 10px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.lt{font-size:36px;line-height:1.05;font-weight:700;text-align:center;padding-bottom:6px;border-bottom:3px double #111;margin-bottom:4px;text-wrap:balance}
+.lr{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid #b9c3d6;min-height:38px;padding-top:4px}
+.lr>span{font-size:13px;color:#555c6b;width:4.6em;flex:none}
+.lr b,.lr input,.lr button{font-family:Caveat,cursive;font-weight:700;font-size:25px;line-height:1;color:#2140a3}
+.lr input{border:0;background:none;flex:1;padding:2px 0;outline-offset:0}
+.lr button{border:0;background:none;padding:0;text-align:left;text-decoration:underline wavy #c8262b 1px;text-underline-offset:5px;min-height:34px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;background:var(--paper);border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;border:0;background:none;padding:10px 2px;min-height:50px;font-weight:700;font-size:14px;line-height:1.15;color:var(--soft);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.view{background:var(--paper);min-height:70vh}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:12px 14px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--bd);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.paper{position:relative;padding:8px 14px 28px 66px;background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);min-height:52vh}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:54px;width:2px;background:var(--margin)}
+.msg{position:relative;margin:0 0 32px;line-height:32px}
+.msg p{margin:0}
+.who{position:absolute;left:-64px;width:50px;text-align:right;top:0;font:700 19px/32px Caveat,cursive}
+.tutor .who{color:var(--red)}.me .who{color:var(--blue)}
+.tutor .txt{font-size:18px}
+.me .txt{color:var(--blue);font-size:18px}
+.es{color:var(--soft);font-style:italic}
+.del{color:var(--blue);text-decoration:line-through 2px var(--red)}
+.ins{text-decoration:none;color:var(--red);font:700 24px/32px Caveat,cursive}
+.pen{color:var(--red);font:500 23px/32px Caveat,cursive}
+.pen b{font-weight:700}
+.pen .lab{font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.sb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--bd);background:var(--card);border-radius:10px;font-size:14px;line-height:1.1}
+.sb svg{width:18px;height:18px;flex:none}
+.sb.on{border-color:var(--red);color:var(--red)}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.word{border:0;background:none;padding:2px 0;font-size:15px;line-height:1.3;text-align:left;min-height:32px}
+.word mark{background:linear-gradient(transparent 35%,var(--hl) 35% 90%,transparent 90%);color:inherit;font-weight:700;padding:0 2px}
+.word span{color:var(--soft)}
+.err{color:var(--red);font-size:15px}
+.tag{display:inline-block;font:700 13px/1.3 "Atkinson Hyperlegible",sans-serif;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:2px 7px;transform:rotate(-2deg);margin:4px 0 8px}
+.intro{font-size:15px;line-height:32px;color:var(--soft);margin:0 0 32px}
+.typing{color:var(--soft);font-style:italic}
+.typing i{display:inline-block;animation:bob 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+.composer{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--bd)}
+.composer textarea{flex:1;resize:none;font-size:16px;line-height:1.4;max-height:140px;padding:11px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card)}
+.ic{flex:none;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.ic.send{background:var(--red);border-color:var(--red);color:#fff}
+.ic.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.ic:disabled{opacity:.5}
+.hint{margin:0;padding:0 14px 12px;font-size:13px;color:var(--soft);background:var(--paper)}
+.band{padding:18px max(4vw,14px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.small{font-size:14px;color:var(--soft)}
+.sent{font-size:clamp(26px,6vw,36px);line-height:1.2;margin:10px 0 4px;text-wrap:balance}
+.sent .st{font-weight:700;text-decoration:underline 3px var(--red);text-underline-offset:6px}
+.pat{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--red);font-size:15px}
+.note{margin:6px 0 0;font-size:16px}
+.fig{position:relative;min-height:230px;margin:10px 0 4px;background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);border-radius:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.mline{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 9;opacity:.9}
+.uline{fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.g0{stroke:var(--soft);stroke-width:1;opacity:.35}
+.wl{fill:var(--soft);font:13px "Atkinson Hyperlegible",sans-serif}
+.wl.st{fill:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px dotted var(--blue);vertical-align:middle;margin-right:6px}
+.legend i.u{border-top:3.5px solid var(--red)}
+.step{border-top:1px solid var(--bd);padding-top:14px;margin-top:16px}
+.step h3{margin:0 0 6px;font-size:18px}
+.field{display:flex;gap:8px;align-items:flex-end}
+.field input{flex:1;font-size:16px;padding:11px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);min-height:46px}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;font-size:15px}
+.btn.alt{background:var(--card);color:var(--ink);border-color:var(--bd)}
+.btn:disabled{opacity:.5}
+.file{position:relative;display:inline-flex;align-items:center;gap:8px;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.out{margin-top:10px;font-size:16px}
+.out p{margin:6px 0}
+.res{list-style:none;padding:0;margin:8px 0 0}
+.res li{position:relative;padding:6px 0 6px 26px;border-bottom:1px dashed var(--bd)}
+.res li::before{content:"";position:absolute;left:4px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.res li.fix::before{background:var(--red)}
+.score{font:700 30px/1.1 Caveat,cursive;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--card)}
+.stat b{display:block;font-size:clamp(24px,6vw,32px);line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+h2{font-size:22px;margin:22px 0 8px}
+.item{padding:10px 0;border-bottom:1px solid var(--bd)}
+.item .o{margin:0;color:var(--blue);text-decoration:line-through 2px var(--red)}
+.item .c{margin:0;font:700 24px/1.3 Caveat,cursive;color:var(--red)}
+.item .n{margin:0;font-size:15px}
+.empty{color:var(--soft);font-size:15px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.set select{width:11em;min-height:44px;padding:0 10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);font-size:16px}
+.set input[type=checkbox]{width:24px;height:24px}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.55);display:grid;place-items:end center;padding:12px}
+.dlg[hidden]{display:none}
+.sheet{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--paper);border-radius:18px;padding:16px}
+.lv{display:block;width:100%;text-align:left;border:1.5px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.lv b{font-size:17px}.lv span{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.lv[aria-pressed=true]{border-color:var(--red)}
+.lv b i{font-style:normal;color:var(--red);margin-right:6px}
+.dstage{margin:14px 0 10px;border-radius:20px;background:#111318;color:#f2efe8;padding:26px 18px;text-align:center;min-height:300px;display:grid;align-content:center;gap:10px}
+.orb{width:120px;height:120px;margin:0 auto 6px;border-radius:50%;border:7px solid #3a3f4b}
+.orb.listen{border-color:#7aa2ff;animation:pulse 1.6s infinite ease-in-out}
+.orb.repeat{border-color:#ffe35a;animation:pulse 1.6s infinite ease-in-out}
+.orb.speaking{border-color:#ff6b66}
+.orb.thinking{border-color:#3a3f4b;border-top-color:#f2efe8;animation:spin 1s linear infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(122,162,255,.16)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orb{animation:none!important}}
+.dstate{font:700 clamp(28px,7vw,40px)/1.1 "Atkinson Hyperlegible",sans-serif;margin:0}
+.dlive{font-size:20px;line-height:1.4;margin:0;color:#c9ccd6;min-height:2.8em;overflow-wrap:anywhere}
+.dgo{display:block;width:100%;min-height:72px;border-radius:18px;border:0;background:var(--red);color:#fff;font-size:22px;font-weight:700}
+.dgo.stop{background:#2b2f3a}
+.dh{margin:22px 0 8px;font-size:18px}
+.cmds{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 12px;margin:0;font-size:16px}
+.cmds dt{font-weight:700}.cmds dd{margin:0;color:var(--soft)}
+.toggle{margin:16px 0 4px;font-size:16px;flex-wrap:nowrap}.toggle input{width:24px;height:24px;flex:none}
+.vm{margin-top:18px;border:1.5px solid var(--bd);border-radius:14px;padding:4px 14px 14px;background:var(--card)}
+.vm summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.vmt{font-size:15px;line-height:1.5;border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:10px 0 12px}
+.tap{position:fixed;inset:0;z-index:30;width:100%;border:0;background:rgba(17,19,24,.95);color:#fff;font-size:30px;font-weight:700;padding:24px}
+.android-only{display:none}.is-android .android-only{display:block}
+.is-android .vm,.is-android #voice,.is-android #voiceL{display:none!important}
+.keyrow{display:flex;gap:8px;margin-top:6px}.keyrow input{flex:1;font-size:16px;padding:11px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);min-height:46px}
+.modes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0 6px}
+.mode{text-align:left;border:1.5px solid var(--bd);background:var(--card);border-radius:14px;padding:12px;min-height:64px}
+.mode b{display:block;font-size:16px;line-height:1.25}.mode span{display:block;font-size:13px;color:var(--soft);line-height:1.35;margin-top:3px}
+.mode[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.mode:disabled{opacity:.6}
+#unitSel{flex:1;min-height:44px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);font-size:16px;padding:0 8px}
+.orb.lrep,.orb.lquiz,.orb.ldlg{border-color:#ffe35a;animation:pulse 1.6s infinite ease-in-out}
+.upd{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#ffe35a;color:#111318;font-weight:700;font-size:15px}
+.upd .btn{background:#111318;color:#fff;border-color:#111318;min-height:40px}
+.chead{padding-bottom:4px}
+.kick{margin:0;font:700 13px/1.2 "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.ct{margin:4px 0;font-size:clamp(24px,6vw,30px);line-height:1.15;text-wrap:balance}
+.sub{margin:0 0 10px;color:var(--soft);font-style:italic}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+.btn.big{display:block;width:100%;min-height:58px;font-size:17px;margin:12px 0 6px;text-align:left;padding:8px 16px;line-height:1.3}
+.col{display:grid;gap:8px}.col .btn{width:100%}
+.mod{border:1.5px solid var(--bd);border-radius:14px;background:var(--card);padding:4px 12px 4px;margin:0 0 10px}
+.mh{display:flex;align-items:center;gap:10px;min-height:46px;font-size:17px}
+.mh .tag{margin:0 0 0 auto}
+.mn{width:28px;height:28px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:14px;font-weight:700}
+.les{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px dashed var(--bd);background:none;padding:10px 0;min-height:58px}
+.les .lt2{flex:1}.les b{display:block;font-size:16px;line-height:1.3}.les small{display:block;font-size:14px;color:var(--soft);line-height:1.3}
+.les.next b{color:var(--red)}
+.ck{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.les.next .ck{border-color:var(--red)}
+.scr{font-size:15px;font-weight:700;color:var(--soft)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.les.exam{border:1.5px solid var(--red);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--card)}
+.soon{border:1.5px dashed var(--bd);border-radius:14px;padding:2px 12px;margin:0 0 10px}
+.soon summary{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;min-height:52px;cursor:pointer;font-size:16px}
+.soon .tag{margin:0}
+.soon ol{margin:0 0 12px;padding-left:22px;font-size:15px;color:var(--soft)}
+.ltop{margin-bottom:4px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:thin}
+.stp{flex:none;border:1.5px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+.stp.past{color:var(--ok);border-color:var(--ok)}
+.stp[aria-current=step]{border-color:var(--red);color:var(--red);font-weight:700;box-shadow:inset 0 0 0 1px var(--red)}
+.lbody{min-height:50vh}
+.goal{margin:0 0 6px;font-size:16px;border-left:3px solid var(--red);padding:2px 0 2px 12px}
+.pls{margin:4px 0 10px}
+.pl{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px dashed var(--bd);background:none;padding:10px 4px;min-height:52px;font-size:17px;line-height:1.35;border-radius:6px}
+.pl>svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--blue)}
+.pl .es{display:block;font-size:15px}
+.pl.on,.chip.on{background:var(--hl)}
+.prow{display:flex;gap:8px;align-items:center}.prow .pl{flex:1}.prow>.sb{flex:none}
+.chip.pl{display:inline-flex;width:auto;align-items:center;gap:6px;border:1.5px solid var(--bd);border-radius:999px;padding:6px 14px;min-height:44px}
+.chip.pl svg{width:18px;height:18px;flex:none;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rd{font-size:19px;line-height:32px;background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);padding:0 2px;margin:12px 0 10px}
+.sn{cursor:pointer;border-radius:3px}
+.sn.on{background:linear-gradient(transparent 18%,var(--hl) 18% 88%,transparent 88%)}
+.rd.tr .sn{display:block}.sn .s{display:block;color:var(--soft);font-style:italic;font-size:16px}
+fieldset.qq{border:0;padding:0;margin:0 0 20px;min-width:0}
+.qq legend{padding:0;margin-bottom:8px;font-size:17px}.qq legend .es{display:block;font-size:15px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 14px;margin:0 0 8px;min-height:50px;font-size:16px}
+.opt.ok{border-color:var(--ok);color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 1px var(--ok)}.opt.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.okt{color:var(--ok);font-weight:700;margin:0}.badt{color:var(--red);margin:0}
+.qres{font:700 28px/1.2 Caveat,cursive;color:var(--red);margin:6px 0 10px}
+.prac{border:1.5px solid var(--bd);border-radius:14px;background:var(--card);padding:12px 14px;margin:16px 0}
+.prac .dh{margin-top:0}
+.prac>.btn{margin-top:10px}
+.tgt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(24px,6vw,32px);font-weight:700;margin:4px 0 10px;line-height:1.2}
+.turn{border-bottom:1px dashed var(--bd);padding:10px 0 12px}
+.turn>.sb{margin-top:6px}
+.mq{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:17px;line-height:1.35}.mq>b{color:var(--red);font:700 22px/1 Caveat,cursive;flex:none}.mq>.sb{flex:none;margin-left:auto}
+.misn{border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:18px 0;background:var(--card)}
+.misn h3{margin:0 0 4px;font-size:17px}.misn p{margin:0 0 4px}.misn .toggle{margin:8px 0 0}
+.adv{font-size:clamp(22px,5.5vw,28px);font-weight:700;line-height:1.25;margin:4px 0 6px}
+.lnav{margin-top:20px;padding-top:12px;border-top:1px solid var(--bd);flex-wrap:nowrap}
+.lnav .btn{flex:1;padding:0 10px}
+.rtab{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px}.rtab td,.rtab th{border-bottom:1px solid var(--bd);padding:8px 4px;text-align:left;vertical-align:top}.rtab th{font-size:13px;color:var(--soft)}
+.cd{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--bd);font-size:16px;cursor:pointer}.cd input{width:24px;height:24px;flex:none;margin:0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:32px}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <svg class="marble" aria-hidden="true" preserveAspectRatio="none"><defs><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .045" numOctaves="4" seed="9"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="discrete" tableValues="1 0 1 0 0 1 0 1 0"/><feFuncG type="discrete" tableValues="1 0 1 0 0 1 0 1 0"/><feFuncB type="discrete" tableValues="1 0 1 0 0 1 0 1 0"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter></defs><rect width="100%" height="100%" filter="url(#mb)"/></svg>
+  <div class="label">
+    <div class="lt">Native Talk</div>
+    <div class="lr"><span>Nombre</span><input id="name" placeholder="tu nombre" maxlength="24" autocomplete="off" aria-label="Tu nombre"></div>
+    <div class="lr"><span>Materia</span><b>English (US)</b></div>
+    <div class="lr"><span>Nivel</span><button id="lvlBtn" type="button"></button></div>
+    <div class="lr"><span>Racha</span><b id="streak"></b></div>
+  </div>
+</header>
+
+<div class="upd" id="upd" hidden role="status"><span id="updT"></span><button type="button" class="btn" id="updB">Actualizar</button></div>
+<div class="wrap">
+<nav class="tabs" role="tablist">
+  <button role="tab" data-v="drive" id="t-drive">Manos libres</button>
+  <button role="tab" data-v="course" id="t-course">Curso</button>
+  <button role="tab" data-v="talk" id="t-talk">Conversar</button>
+  <button role="tab" data-v="tone" id="t-tone">Tono</button>
+  <button role="tab" data-v="book" id="t-book">Cuaderno</button>
+</nav>
+
+<section class="view band" id="v-drive" role="tabpanel">
+  <div class="dstage">
+    <div class="orb" id="orb" aria-hidden="true"></div>
+    <p class="dstate" id="dState" aria-live="polite">Listo para empezar</p>
+    <p class="dlive" id="dLive">Elige tu nivel y una situación, toca Empezar y deja el teléfono en su soporte. Desde ahí todo es por voz.</p>
+  </div>
+  <button class="dgo" type="button" id="dGo">Empezar a hablar con Maya</button>
+  <p class="small" id="dNote" role="status"></p>
+  <div class="modes" role="group" aria-label="Tipo de práctica">
+    <button class="mode" type="button" data-m="learn"><b>Aprender desde cero</b><span>Escucha y repite. No dices “okay Maya”.</span></button>
+    <button class="mode" type="button" data-m="talk"><b>Platicar con Maya</b><span>Conversación con correcciones.</span></button>
+  </div>
+  <div id="learnBits">
+    <p class="small" id="learnInfo"></p>
+    <label class="row toggle" for="unitSel">Lección <select id="unitSel"></select></label>
+    <h3 class="dh">Lo que puedes decir</h3>
+    <dl class="cmds">
+      <dt>“Repeat” o “Repite”</dt><dd>Maya repite la frase.</dd>
+      <dt>“Slower”</dt><dd>La dice más despacio.</dd>
+      <dt>“No sé” o “I don’t know”</dt><dd>Te da la respuesta para que la repitas. Si te quedas callado, también te ayuda.</dd>
+      <dt>“Next”</dt><dd>Pasa a la siguiente frase.</dd>
+      <dt>“Stop” o “Alto”</dt><dd>Termina. Tu avance se guarda.</dd>
+    </dl>
+    <p class="small">Son las mismas lecciones del Curso: primero lees la historia en casa y aquí practicas sus 6 frases clave por voz. Las escuchas y repites, Maya te pregunta cómo se dicen y al final tienen una mini plática. Al día siguiente repasas las que ya aprendiste.</p>
+  </div>
+  <div id="talkBits" hidden>
+  <div class="row between"><span class="small">Situación</span><button class="sb" type="button" id="dLvl"></button></div>
+  <div class="scroll" id="dScn" aria-label="Situaciones" style="padding-inline:0"></div>
+  <h3 class="dh">Comandos de voz</h3>
+  <dl class="cmds">
+    <dt>“Okay Maya”</dt><dd>Envía lo que dijiste. También sirve “ok respuesta” u “ok aplicación”.</dd>
+    <dt>“Repite” o “Repeat”</dt><dd>Maya repite su última frase.</dd>
+    <dt>“Más lento” o “Slower”</dt><dd>La repite despacio.</dd>
+    <dt>“En español” o “In Spanish”</dt><dd>Te la traduce.</dd>
+    <dt>“Borra” o “Start over”</dt><dd>Empiezas tu frase de nuevo.</dd>
+    <dt>“Cambia de tema” o “New topic”</dt><dd>Otra situación de tu nivel.</dd>
+    <dt>“Ayuda” o “Help”</dt><dd>Maya te dice los comandos.</dd>
+    <dt>“Alto” o “Stop”</dt><dd>Termina el modo manos libres.</dd>
+  </dl>
+  <label class="row toggle"><input type="checkbox" id="autoSend"> Enviar solo cuando hago una pausa de 3 segundos</label>
+  <p class="small">Cuando te equivocas, Maya te dice la corrección en voz alta, te pide repetir la frase y te avisa si quedó bien. Todo queda escrito en Conversar y en tu Cuaderno para revisarlo después, ya estacionado.</p>
+  </div>
+  <details class="vm" id="vm"><summary>¿iPhone o CarPlay? Usa el modo de voz de Claude</summary>
+    <p class="small">Pega estas instrucciones en un chat nuevo con Claude y luego habla con Claude por voz en ese mismo chat. Maya te habla, te corrige y te pide repetir, igual que aquí.</p>
+    <p class="vmt" id="vmText"></p>
+    <button class="btn" type="button" id="vmCopy">Copiar instrucciones</button>
+  </details>
+</section>
+
+<section class="view band" id="v-course" role="tabpanel" hidden><div id="course"></div></section>
+
+<section class="view" id="v-talk" role="tabpanel" hidden>
+  <div class="scroll" id="scn" aria-label="Situaciones"></div>
+  <div class="paper"><div id="chat"></div></div>
+  <form class="composer" id="composer">
+    <textarea id="msg" rows="1" placeholder="Escribe o dicta en inglés…" aria-label="Tu mensaje en inglés"></textarea>
+    <button type="button" class="ic" id="micBtn" hidden aria-label="Dictar con el micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button type="submit" class="ic send" id="sendBtn" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
+  </form>
+  <p class="hint" id="kbHint">Para hablar en vez de escribir, toca el micrófono de tu teclado. Si el dictado no entiende una palabra, es una pista de pronunciación.</p>
+</section>
+
+<section class="view band" id="v-tone" role="tabpanel" hidden>
+  <div class="row between">
+    <span class="small" id="toneCount"></span>
+    <div class="row">
+      <button class="sb" type="button" id="prevS" aria-label="Frase anterior">‹ Anterior</button>
+      <button class="sb" type="button" id="nextS" aria-label="Frase siguiente">Siguiente ›</button>
+    </div>
+  </div>
+  <p class="sent" id="sent"></p>
+  <p class="small" id="sentEs"></p>
+  <span class="pat" id="pat"></span>
+  <p class="note" id="patNote"></p>
+  <div class="fig" id="melody"><svg aria-label="Melodía de la frase"></svg></div>
+  <div class="legend"><span><i></i>Melodía nativa (modelo)</span><span><i class="u"></i>Tu voz</span></div>
+  <div class="row" style="margin-top:10px" id="listenRow">
+    <button class="sb" type="button" id="playN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Escuchar</button>
+    <button class="sb" type="button" id="playS">Lento</button>
+  </div>
+  <div class="step">
+    <h3>1 · Dila en voz alta</h3>
+    <p class="small">Usa el micrófono del teclado (o el de aquí) y revisa qué palabras entendió el dictado.</p>
+    <div class="field"><input id="said" placeholder="Lo que dijiste aparece aquí" autocomplete="off" aria-label="Lo que dijiste"><button type="button" class="ic" id="mic2" hidden aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" type="button" id="checkW">Revisar</button></div>
+    <div class="out" id="wordOut"></div>
+  </div>
+  <div class="step">
+    <h3>2 · Graba tu voz y mide tu entonación</h3>
+    <p class="small">Graba una nota de voz o un video corto diciendo la frase. El análisis se hace en tu dispositivo; el audio no se sube.</p>
+    <button class="btn" type="button" id="recBtn" hidden>Grabar con el micrófono</button>
+    <label class="btn file"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Grabar o elegir audio<input type="file" id="aud" accept="audio/*,video/*"></label>
+    <div class="out" id="toneOut"></div>
+  </div>
+  <div class="step">
+    <button class="btn alt" type="button" id="moreS">Frases nuevas con Maya</button>
+    <p class="small" id="moreOut"></p>
+  </div>
+</section>
+
+<section class="view band" id="v-book" role="tabpanel" hidden>
+  <div class="stats" id="stats"></div>
+  <h2>Mis correcciones</h2>
+  <div id="notes"></div>
+  <h2>Palabras nuevas</h2>
+  <div class="words" id="vocab"></div>
+  <h2>¿Cuál es mi nivel?</h2>
+  <p class="small">Maya revisa tus últimos mensajes y estima tu nivel (A0 a C2).</p>
+  <button class="btn" type="button" id="evalBtn">Evaluar mi nivel</button>
+  <div class="out" id="evalOut"></div>
+  <h2>Ajustes</h2>
+  <div class="set">
+    <label for="expl">Explicaciones de errores</label>
+    <select id="expl"><option value="auto">Automático</option><option value="es">Siempre en español</option><option value="en">Siempre en inglés</option></select>
+    <label for="auto">Maya habla en voz alta al responder</label><input type="checkbox" id="auto">
+    <label for="rate">Velocidad de la voz</label>
+    <select id="rate"><option value="0.8">Lenta</option><option value="1">Normal</option><option value="1.15">Rápida (nativa)</option></select>
+    <label for="voice" id="voiceL" hidden>Voz de Maya</label>
+    <select id="voice" hidden><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
+  </div>
+  <div class="android-only" id="aiBox">
+    <h2>Cerebro de Maya</h2>
+    <div class="set">
+      <label for="provider">Servicio</label><select id="provider"><option value="gemini">Gemini (gratis)</option><option value="claude">Claude (de pago)</option></select>
+      <label for="model">Modo</label><select id="model"><option value="quality">Mejor calidad</option><option value="fast">Más rápida</option></select>
+    </div>
+    <p class="small" id="keyHelp"></p>
+    <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" aria-label="Clave de API"><button class="btn" type="button" id="saveKey">Guardar</button></div>
+    <p class="small" id="keyMsg" role="status"></p>
+    <p class="small">La clave se guarda solo en este teléfono.</p>
+  </div>
+  <p class="small" id="where"></p>
+  <button class="btn alt" type="button" id="wipe">Borrar mi progreso</button>
+</section>
+</div>
+
+<button class="tap" id="tap" type="button" hidden>Toca la pantalla para que Maya siga escuchando</button>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="sheet">
+    <div class="row between"><h2 id="dlgT" style="margin:0">Elige tu nivel</h2><button class="sb" type="button" id="dlgX">Cerrar</button></div>
+    <p class="small">Igual que un niño en EE.UU.: primero escuchas y repites, luego hablas, luego discutes y bromeas.</p>
+    <div id="lvls"></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+
+const LEVELS=[
+ {c:'A0',n:'Como niño pequeño',d:'Sonidos, saludos y primeras palabras. Escuchas mucho y repites.',en:'absolute beginner, like a small child learning first words',style:'very short sentences of 3 to 6 words, only the most common words, repeat key words, and often offer two choices to answer (Is it red or blue?)',len:'1 or 2'},
+ {c:'A1',n:'Primaria',d:'Presente simple, rutinas, pedir cosas y hablar de ti.',en:'beginner, like an elementary school kid',style:'short simple sentences in the present tense with everyday words',len:'2'},
+ {c:'A2',n:'Secundaria',d:'Pasado y futuro, compras, direcciones, tu fin de semana.',en:'elementary, like a middle schooler',style:'simple sentences with past and future and a few common phrasal verbs',len:'2 or 3'},
+ {c:'B1',n:'Preparatoria',d:'Opiniones, historias y resolver problemas del día a día.',en:'intermediate, like a high schooler',style:'natural conversational sentences with contractions and some idioms the learner can guess from context',len:'2 or 3'},
+ {c:'B2',n:'Universidad',d:'Trabajo, llamadas, debates e ideas abstractas.',en:'upper intermediate, like a college student',style:'fully natural speech with common idioms, phrasal verbs and contractions',len:'3'},
+ {c:'C1',n:'Profesional',d:'Matices, idioms, presentaciones y humor ligero.',en:'advanced professional',style:'native register with nuance, idioms and some casual slang',len:'3 or 4'},
+ {c:'C2',n:'Nativo experto',d:'Sarcasmo, slang, referencias culturales y persuasión.',en:'near-native expert',style:'completely native speech including humor, sarcasm, slang and cultural references; challenge the learner',len:'3 or 4'}];
+const SCN={
+ A0:[['Saludar a un vecino','Meeting a friendly neighbor in front of your house'],['Colores y cosas','Naming colors, toys and things in a room, like a kindergarten teacher'],['Mi familia','Looking at family photos and naming family members']],
+ A1:[['Coffee shop','Ordering a drink at a coffee shop'],['Mi rutina','Talking about your daily routine'],['Primer día de clases','First day at a new school, meeting a classmate']],
+ A2:[['Supermercado','Finding items and paying at a grocery store'],['Pedir direcciones','Asking for directions downtown'],['Mi fin de semana','Small talk about what you did last weekend'],['En el doctor','Explaining a simple health problem at a clinic']],
+ B1:[['Entrevista de trabajo','A job interview for a position the learner wants'],['Servicio al cliente','Calling customer service about a wrong charge'],['Roommate','Solving a problem with a roommate'],['Planear un viaje','Planning a road trip with a friend']],
+ B2:[['Junta de trabajo','A team meeting where the learner proposes an idea'],['Negociar la renta','Negotiating rent with a landlord'],['Debate','Debating whether remote work is better than the office'],['Contar una historia','Telling a funny or scary story that happened to you']],
+ C1:[['Presentación','Presenting a project to the boss and answering tough questions'],['Small talk de oficina','Office small talk by the coffee machine'],['Idioms','A relaxed chat full of everyday American idioms'],['Noticias','Discussing a current news topic']],
+ C2:[['Humor y sarcasmo','Banter with a sarcastic friend'],['Slang','Hanging out with friends using current American slang'],['Persuadir','Convincing a skeptical client'],['Regiones de EE.UU.','Talking about how people speak in different US regions']]};
+const FREE=['Charla libre','Free conversation about anything the learner wants to talk about'];
+const PATS={
+ fall:{es:'Baja al final',arrow:'M3 6 L12 6 L21 18',en:'falling at the end',note:'Las afirmaciones y las preguntas con what, where, when, why o how BAJAN al final. En español solemos subirlas: aquí es al revés.'},
+ rise:{es:'Sube al final',arrow:'M3 18 L12 18 L21 6',en:'rising at the end',note:'Las preguntas de sí o no (Do you…? Is it…? Can I…?) y las ideas sin terminar SUBEN al final.'},
+ choice:{es:'Opciones: sube y luego baja',arrow:'M3 18 L9 6 L15 10 L21 18',en:'rise on the first option, fall on the last',note:'Con opciones (A or B?), la voz sube en la primera opción y baja en la última.'},
+ list:{es:'Lista: sube, sube… baja',arrow:'M3 16 L7 8 L11 16 L15 8 L21 18',en:'rise on each list item, fall on the last',note:'En una lista, la voz sube en cada elemento y baja en el último.'},
+ flat:{es:'Plano y bajo',arrow:'M3 13 L21 14',en:'flat and low (sarcastic)',note:'El sarcasmo suena plano y bajo, con palabras un poco alargadas.'}};
+const BANK={
+ A0:[{t:'*Hi!* How *are* you?',es:'¡Hola! ¿Cómo estás?',p:'fall',note:'En el saludo la fuerza va en ARE y la voz baja al final.'},{t:'My *name* is *Ana*.',es:'Me llamo Ana.',p:'fall'},{t:'Is it *red*?',es:'¿Es rojo?',p:'rise'},{t:'I *like* *dogs*.',es:'Me gustan los perros.',p:'fall'},{t:'*Thank* you *so* much!',es:'¡Muchas gracias!',p:'fall'}],
+ A1:[{t:'I get *up* at *seven*.',es:'Me levanto a las siete.',p:'fall'},{t:'Do you *like* *coffee*?',es:'¿Te gusta el café?',p:'rise'},{t:'Where do you *live*?',es:'¿Dónde vives?',p:'fall',note:'Pregunta con WHERE: baja al final. Muchos hispanohablantes la suben.'},{t:"I'd like a *large* *latte*, please.",es:'Quisiera un latte grande, por favor.',p:'fall'},{t:'Can I *help* you?',es:'¿Te puedo ayudar?',p:'rise'}],
+ A2:[{t:'I *went* to the *store* yesterday.',es:'Fui a la tienda ayer.',p:'fall',note:'WENT se pronuncia con una sola sílaba. Nada de “wen-te”.'},{t:'Would you like *tea* or *coffee*?',es:'¿Quieres té o café?',p:'choice'},{t:'I bought *apples*, *bananas*, and *bread*.',es:'Compré manzanas, plátanos y pan.',p:'list'},{t:'*Excuse* me, how do I get to the *station*?',es:'Disculpe, ¿cómo llego a la estación?',p:'fall'},{t:'Are you *free* this *weekend*?',es:'¿Estás libre este fin de semana?',p:'rise'}],
+ B1:[{t:"I've been *working* here for *three* years.",es:'Llevo tres años trabajando aquí.',p:'fall'},{t:"You *didn't* call me?",es:'¿No me llamaste?',p:'rise',note:'Sorpresa: la frase parece afirmación pero sube como pregunta.'},{t:"I *didn't* say *she* took it.",es:'Yo no dije que ELLA lo tomó.',p:'fall',note:'Cambiar la palabra con fuerza cambia el significado. Aquí: fue otra persona.'},{t:"It's a *nice* day, *isn't* it?",es:'Qué buen día, ¿verdad?',p:'fall',note:'Si esperas que te den la razón, la pregunta final (isn’t it) baja.'},{t:"If I had more *time*, I'd *travel* more.",es:'Si tuviera más tiempo, viajaría más.',p:'fall'}],
+ B2:[{t:"To be *honest*, I'm not *sure* that's a good idea.",es:'Para ser honesto, no estoy seguro de que sea buena idea.',p:'fall'},{t:'Could you *walk* me through the *process*?',es:'¿Me podrías explicar el proceso paso a paso?',p:'rise'},{t:'We need to *figure* this out by *Friday*.',es:'Tenemos que resolver esto para el viernes.',p:'fall'},{t:'I *see* your *point*, but…',es:'Entiendo tu punto, pero…',p:'rise',note:'La idea no terminó, así que la voz se queda arriba.'}],
+ C1:[{t:"That's *easier* said than *done*.",es:'Del dicho al hecho hay mucho trecho.',p:'fall'},{t:"I'm *not* saying it's *wrong*, I'm saying it's *risky*.",es:'No digo que esté mal, digo que es arriesgado.',p:'fall',note:'Contraste: WRONG y RISKY llevan la fuerza.'},{t:'*What* a *day*!',es:'¡Qué día!',p:'fall',note:'Exclamación: sube mucho en WHAT y cae fuerte en DAY.'},{t:"Let's *circle* back on that next *week*.",es:'Retomemos eso la próxima semana.',p:'fall'}],
+ C2:[{t:'Oh, *great*. *Another* meeting.',es:'Ay, qué bien. Otra junta.',p:'flat'},{t:"You're *gonna* *love* this.",es:'Te va a encantar esto.',p:'fall'},{t:"I *wouldn't* go *that* far.",es:'Yo no diría tanto.',p:'fall'},{t:'Wait, you *what*?',es:'Espera, ¿qué hiciste?',p:'rise',note:'Incredulidad: sube muchísimo en WHAT.'}]};
+const EXAMPLE=[
+ {who:'tutor',text:"Hey there! I'm Maya. So, what did you do last weekend?",es:'¡Hola! Soy Maya. ¿Qué hiciste el fin de semana pasado?',ex:1},
+ {who:'me',text:'I go to the park with my friends and we eat tacos.',ex:1,corr:{has_errors:true,corrected:'I went to the park with my friends and we ate tacos.',native:'I hung out at the park with some friends and we grabbed tacos.',notes:[{wrong:'go',right:'went',why:'El fin de semana ya pasó: usa pasado.'},{wrong:'eat',right:'ate',why:'Pasado irregular de eat.'}],pron_tip:'WENT es una sola sílaba: termina en una t suave, sin “e” al final.',words:[]}},
+ {who:'tutor',text:'Oh, nice! Tacos at the park sounds perfect. What kind of tacos did you get?',es:'¡Qué bien! Tacos en el parque suena perfecto. ¿De qué eran los tacos?',ex:1}];
+const FN=new Set('a an the to of is are am was were do does did you i it me my and or but in on at for with can will be this that so please your we he she they'.split(' '));
+const DIG=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+
+/* ---------- state ---------- */
+const KEY='nativetalk.v1';
+const D={level:'A1',name:'',expl:'auto',auto:true,autoSend:false,hfMode:'learn',lu:0,lp:0,known:{},units:[],rate:1,voice:'buttery',notebook:[],words:[],days:[],msgs:0,convs:0,recent:[],custom:{},evalRes:null,updated:0};
+let S=Object.assign({},D,loadLocal());
+function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+let dbRef=null,saveT=0,writing=false,again=false;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(saveRemote,1200)}
+async function saveRemote(){if(!dbRef)return;if(writing){again=true;return}writing=true;try{await dbRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(again){again=false;saveRemote()}}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
+function streak(){const set=new Set(S.days);let d=new Date(),n=0;if(!set.has(today()))d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!set.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
+const lvl=()=>LEVELS.find(l=>l.c===S.level)||LEVELS[1];
+const explLang=()=>S.expl==='es'?'Spanish':S.expl==='en'?'simple English':(['A0','A1','A2','B1'].includes(S.level)?'Spanish':'simple English');
+
+/* ---------- Claude capabilities ---------- */
+const C=window.claude&&window.claude.use?window.claude:null;
+let sample=null,tts=null,dict=null,sampleKnown=false,dictKnown=false;
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+let unlocked=false;
+const hasSpeech=()=>!!(tts||synth);
+function stopSpeak(){try{if(tts)tts.stop()}catch(e){}try{if(synth)synth.cancel()}catch(e){}}
+function pickVoice(){if(!synth)return null;const v=synth.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(x=>/samantha|google us|natural|aria|jenny/i.test(x.name))||v[0]||null}
+function speak(text,rate){const r=rate||+S.rate||1;if(!text)return;
+ if(tts){tts.speak(String(text).slice(0,2000),{voice:S.voice,rate:Math.max(.7,Math.min(1.5,r)),language:'en'}).catch(e=>{if(e&&e.code==='not_granted'){tts=null;refreshSpeech();speak(text,rate)}});return}
+ if(synth){try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;const v=pickVoice();if(v)u.voice=v;synth.speak(u)}catch(e){}}}
+function unlock(){if(unlocked||!synth||tts)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',unlock,{once:true});
+async function ask(prompt){
+ if(!sample)throw{code:sampleKnown?'no_sample':'loading'};
+ let v=null;
+ if(typeof sample.json==='function'){try{v=await sample.json(prompt,{modelTier:'default',cache:false})}catch(e){if(e&&e.code&&e.code!=='parse')throw e;v=null}}
+ if(!v||typeof v!=='object'){const r=await sample(prompt,{modelTier:'default',cache:false});v=parseJSON(r&&r.text)}
+ if(!v||typeof v!=='object')throw{code:'parse'};
+ return v}
+function parseJSON(t){if(typeof t!=='string')return null;const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
+function errMsg(e){const c=e&&e.code;return c==='no_key'?'Falta tu clave. Agrégala en Cuaderno, en Cerebro de Maya.':c==='bad_key'?'Tu clave no es válida. Revísala en Cuaderno, en Cerebro de Maya.':c==='quota'?'Llegaste al límite gratis por ahora. Espera un minuto; si sigue igual, el límite diario se renueva mañana.':c==='network'?'No hay conexión a internet. Revisa tu señal e intenta otra vez.':c==='not_granted'?'Para conversar, permite que esta página use Claude. Sin ese permiso Maya no puede responder.':c==='rate_limited'?'Demasiadas solicitudes seguidas. Espera unos segundos e intenta otra vez.':c==='no_sample'?'Maya solo puede conversar cuando abres esta app dentro de Claude con tu sesión iniciada. El laboratorio de entonación sí funciona aquí.':c==='loading'?'Maya todavía se está conectando. Intenta en un momento.':c==='parse'?'No pude leer la respuesta de Maya. Intenta otra vez.':'No pude conectar con Maya. Intenta otra vez.'}
+
+if(C){
+ C.use('sample').then(s=>{sample=s;sampleKnown=true;if(!s)renderChat()}).catch(()=>{sampleKnown=true});
+ C.use('tts').then(t=>{if(!t)return;tts=t;refreshSpeech()}).catch(()=>{});
+ C.use('dictation').then(d=>{dictKnown=true;if(!d){renderDrive();return}dict=d;
+  d.onPartial(({text})=>{if(HF.on){hfHear(text,false);return}if(dEl)dEl.value=dBase+text});
+  d.onFinal(({text})=>{if(HF.on){hfHear(text,true);return}if(dEl){dBase=(dBase+text).trim()+' ';dEl.value=dBase;if(dEl.onfinal)dEl.onfinal()}});
+  d.onState(({state,reason})=>{dOn=state==='listening';for(const b of document.querySelectorAll('#micBtn,#mic2,.cmic'))b.classList.toggle('on',dOn&&b===dBtn&&!HF.on);if(HF.on&&state==='idle')hfLost(reason)});
+  $('#micBtn').hidden=false;$('#mic2').hidden=false;$('#kbHint').textContent='Toca el micrófono para hablar con Maya. Si el dictado no entiende una palabra, es una pista de pronunciación.';renderDrive()}).catch(()=>{dictKnown=true;renderDrive()});
+ Promise.all([C.use('db'),C.use('user')]).then(async([db,user])=>{
+  if(!db||!user)return;const id=await user.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('progress');
+  const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r('timeout'),10000))]);
+  dbRef=ref;if(snap==='timeout'){renderBook();return}
+  let v=snap;if(v&&typeof v.data==='function')v=v.data();else if(v&&!v.level&&v.data&&typeof v.data==='object')v=v.data;
+  if(v&&v.level&&(v.updated||0)>(S.updated||0)){S=Object.assign({},D,v);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll()}
+  else if(S.updated)saveRemote();
+  renderBook()}).catch(()=>{});
+ setTimeout(()=>{sampleKnown=true;if(!dictKnown){dictKnown=true;renderDrive()}},10000);
+}else{sampleKnown=true;dictKnown=true}
+function refreshSpeech(){const ok=hasSpeech();$('#listenRow').hidden=!ok;$('#voice').hidden=$('#voiceL').hidden=!tts;renderChat()}
+
+/* ---------- dictation ---------- */
+let dEl=null,dBase='',dOn=false,dBtn=null;
+function mic(target,btn){if(!dict||HF.on)return;if(dOn){dict.stop().catch(()=>{});return}
+ dEl=target;dBtn=btn;dBase=target.value.trim()?target.value.trim()+' ':'';stopSpeak();
+ const p=dict.start();if(p&&p.catch)p.catch(e=>{if(e&&e.code==='not_granted'){dict=null;$('#micBtn').hidden=$('#mic2').hidden=true}})}
+$('#micBtn').onclick=()=>mic($('#msg'),$('#micBtn'));
+$('#mic2').onclick=()=>mic($('#said'),$('#mic2'));
+
+/* ---------- words & diff ---------- */
+const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>/^\d+$/.test(w)&&DIG[+w]?DIG[+w]:w.replace(/^'+|'+$/g,''));
+const key=w=>norm(w).join('');
+function lcs(A,B){const n=A.length,m=B.length,T=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const out=[];let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){out.push(['=',i,j]);i++;j++}else if(T[i+1][j]>=T[i][j+1]){out.push(['-',i]);i++}else{out.push(['+',null,j]);j++}}
+ while(i<n)out.push(['-',i++]);while(j<m)out.push(['+',null,j++]);return out}
+function diffWords(a,b){const A=a.split(/\s+/).filter(Boolean),B=b.split(/\s+/).filter(Boolean);
+ return lcs(A.map(key),B.map(key)).map(([t,i,j])=>t==='='?{t:'same',w:B[j]}:t==='-'?{t:'del',w:A[i]}:{t:'ins',w:B[j]})}
+function syl(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;if(w.length<=3)return 1;w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return Math.max(1,m?m.length:1)}
+function guessPattern(t){t=t.trim().toLowerCase();if(/\?\s*$/.test(t)){if(/\bor\b/.test(t))return'choice';if(/^(what|where|when|why|who|whose|which|how)\b/.test(t))return'fall';return'rise'}if((t.match(/,/g)||[]).length>=2&&/\b(and|or)\b/.test(t))return'list';if(/(,|…|\.\.\.)\s*(but|and)?\s*(…|\.\.\.)?$/.test(t))return'rise';return'fall'}
+function parseSentence(o){
+ const words=String(o.t).split(/\s+/).filter(Boolean).map(tok=>({w:tok.replace(/\*/g,''),s:/\*/.test(tok)})).filter(x=>x.w).map(x=>({...x,n:syl(x.w)||1}));
+ if(!words.some(x=>x.s)&&words.length){let k=words.length-1;for(let i=words.length-1;i>=0;i--){if(!FN.has(norm(words[i].w)[0]||'')){k=i;break}}words[k].s=true}
+ const plain=words.map(x=>x.w).join(' ');const p=PATS[o.p]?o.p:guessPattern(plain);
+ const s={...o,words,plain,p};s.model=modelCurve(words,p);return s}
+function modelCurve(words,p){
+ const wt=words.map(w=>w.n*(w.s?1.6:1)+.35),tot=wt.reduce((a,b)=>a+b,0)||1;let acc=0;
+ const spans=wt.map(v=>{const a=.03+.94*acc/tot;acc+=v;const b=.03+.94*acc/tot;return{a,b,c:(a+b)/2}});
+ const base=t=>1.2-2.4*t,st=words.map((w,i)=>w.s?i:-1).filter(i=>i>=0),N=st.length?st[st.length-1]:words.length-1,P=[{t:0,v:base(0)}];
+ if(p==='flat'){words.forEach((w,i)=>P.push({t:spans[i].c,v:-2+(w.s?.8:0)}));P.push({t:1,v:-3})}
+ else{words.forEach((w,i)=>{if(i>=N)return;const s=spans[i];
+   if(w.s&&p==='list')P.push({t:s.a+.2*(s.b-s.a),v:base(s.a)+.5},{t:s.b,v:base(s.b)+4.5});
+   else if(w.s&&p==='choice'&&i===st[0])P.push({t:s.a+.2*(s.b-s.a),v:base(s.a)},{t:s.b,v:base(s.b)+5});
+   else P.push({t:s.c,v:base(s.c)+(w.s?3:0)})});
+  const s=spans[N]||{a:.8,b:1};
+  if(p==='rise')P.push({t:s.a+.3*(s.b-s.a),v:-1.6},{t:1,v:6});else P.push({t:s.a+.35*(s.b-s.a),v:4.5},{t:1,v:-5})}
+ P.sort((a,b)=>a.t-b.t);const K=121,cur=[];
+ for(let k=0;k<K;k++){const t=k/(K-1);let j=0;while(j<P.length-2&&P[j+1].t<t)j++;const A=P[j],B=P[j+1]||A;const u=B.t>A.t?Math.min(1,Math.max(0,(t-A.t)/(B.t-A.t))):0;cur.push(A.v+(B.v-A.v)*u)}
+ const curve=cur.map((v,k)=>{let s=0,c=0;for(let d=-5;d<=5;d++){const q=cur[k+d];if(q!=null){s+=q;c++}}return s/c});
+ return{curve,spans,N}}
+
+/* ---------- chat ---------- */
+let M=EXAMPLE.map(m=>({...m})),scene=null,busy=false,typingOn=false;
+function sbtn(label,fn,icon){const b=el('button','sb');b.type='button';if(icon)b.innerHTML=icon;b.append(document.createTextNode(label));b.onclick=fn;return b}
+function renderScn(){for(const id of ['#scn','#dScn']){const box=$(id);box.textContent='';
+ for(const sc of (SCN[S.level]||[]).concat([FREE])){const b=el('button','chip',sc[0]);b.type='button';b.setAttribute('aria-pressed',scene===sc);b.onclick=id==='#scn'?()=>startScene(sc):()=>pickDriveScene(sc);box.append(b)}}}
+function tutorEl(m){const d=el('div','msg tutor');d.append(el('span','who','Maya'),el('p','txt',m.text));
+ let es=null;if(m.es){es=el('p','es',m.es);es.hidden=!m.showEs;d.append(es)}
+ if(m.words&&m.words.length){const w=el('div','words');for(const x of m.words){const b=el('button','word');b.type='button';b.append(el('mark',null,x.en),el('span',null,x.es?' · '+x.es:''));b.onclick=()=>speak(x.en);w.append(b)}d.append(w)}
+ const a=el('div','acts');if(hasSpeech()){a.append(sbtn('Escuchar',()=>speak(m.text),SPK),sbtn('Lento',()=>speak(m.text,.75)))}
+ if(es)a.append(sbtn('Español',e=>{m.showEs=!m.showEs;es.hidden=!m.showEs;e.currentTarget.classList.toggle('on',m.showEs)}));
+ d.append(a);return d}
+function meEl(m){const d=el('div','msg me');d.append(el('span','who','Tú'));const c=m.corr;
+ if(c&&c.has_errors){const p=el('p','txt');for(const g of diffWords(m.text,c.corrected)){p.append(g.t==='same'?document.createTextNode(g.w):el(g.t==='del'?'s':'ins',g.t==='del'?'del':'ins',g.w),document.createTextNode(' '))}d.append(p)}
+ else d.append(el('p','txt',m.text));
+ if(c){const pen=el('div','pen');
+  if(!c.has_errors)pen.append(el('p',null,'¡Bien dicho! Está correcto.'));
+  if(c.native&&key(c.native)!==key(c.corrected||m.text)){const n=el('p');n.append(el('span','lab','Un nativo diría: '),document.createTextNode(c.native));pen.append(n)}
+  for(const x of c.notes||[]){const n=el('p');n.append(el('b',null,(x.wrong?x.wrong+' → ':'')+(x.right||'')),document.createTextNode(x.why?' — '+x.why:''));pen.append(n)}
+  if(c.pron_tip){const t=el('p');t.append(el('span','lab','Pronunciación: '),document.createTextNode(c.pron_tip));pen.append(t)}
+  d.append(pen);const fix=c.native||c.corrected||m.text;const a=el('div','acts');
+  if(hasSpeech())a.append(sbtn('Escuchar versión nativa',()=>speak(fix),SPK));
+  a.append(sbtn('Practicar entonación',()=>practice(fix)));d.append(a)}
+ if(m.err){d.append(el('p','err',m.err));if(m.retry)d.append(sbtn('Intentar de nuevo',m.retry))}
+ return d}
+function renderChat(){const box=$('#chat');box.textContent='';
+ if(M.some(m=>m.ex)){box.append(el('span','tag','Ejemplo de cómo te corrige Maya'));box.append(el('p','intro','Elige una situación arriba o escribe para empezar. Maya te habla solo en inglés, como en Estados Unidos; la traducción aparece únicamente si la pides.'))}
+ for(const m of M){if(m.who==='tutor')box.append(tutorEl(m));else if(m.who==='me')box.append(meEl(m));else{const d=el('div','msg');d.append(el('p','err',m.text));if(m.retry)d.append(sbtn('Intentar de nuevo',m.retry));box.append(d)}}
+ if(sampleKnown&&!sample&&!M.some(m=>m.who==='sys'))box.append(el('p','err',errMsg({code:'no_sample'})));
+ if(typingOn){const t=el('p','msg typing','Maya está escribiendo');for(let i=0;i<3;i++)t.append(el('i',null,'.'));box.append(t)}
+ $('#sendBtn').disabled=busy}
+function scrollEnd(){requestAnimationFrame(()=>{const c=$('#composer');c.scrollIntoView({block:'end',behavior:'smooth'})})}
+function prompt(userText,voice){const L=lvl(),sc=scene||FREE,xl=explLang()==='Spanish'?'es':'en';
+ const hist=M.filter(m=>!m.ex&&(m.who==='tutor'||m.who==='me')).slice(userText==null?-14:-15,userText==null?undefined:-1).map(m=>(m.who==='tutor'?'Maya: ':'Learner: ')+m.text).join('\n');
+ return['You are Maya, a warm, upbeat American English tutor from Austin, Texas. You help a native Spanish speaker from Mexico learn English the way people really talk in the United States, from zero to native-like fluency.',
+ `Learner level: ${L.c} (${L.en}). Speak using ${L.style}. Keep your reply to ${L.len} sentences.`,
+ S.name?`The learner's name is ${S.name}.`:'',
+ `Scene: ${sc[1]}. Stay in the scene, play your role naturally, and always end with a question or prompt the learner can answer.`,
+ '"reply" must be 100% English, never Spanish. "reply_es" is a natural Mexican Spanish translation of your reply.',
+ userText==null?'The learner just opened this scene. Greet them and start it. Set has_errors to false and leave corrected, native, notes and pron_tip empty.':
+ `Check ONLY the learner's last message. It may be dictated by voice, so ignore capitalization and punctuation. Fix grammar, wrong words and anything a native speaker would not say. "corrected" = their sentence with minimal fixes. "native" = how a native American would naturally say it in this situation. If the message is already correct and natural, set has_errors to false and corrected to "". Each note gives the wrong part, the fix, and why in ${explLang()}, one short sentence. "pron_tip" = one short tip in ${explLang()} on pronouncing or stressing a word from their message that Spanish speakers often get wrong (th, -ed endings, short i vs long ee, v/b, s+consonant, schwa, word stress), or "" if none applies.`,
+ `"words" = up to 3 useful words or expressions from YOUR reply that would be new at level ${L.c}, with their Spanish meaning.`,
+ voice?'The learner is DRIVING and practices by voice only; they cannot look at the screen. Make "reply" short and easy to follow by ear: no lists, symbols or emoji.':'',
+ voice&&userText!=null?`"spoken_fix": only if has_errors, a very short spoken correction (max 25 words) split into segments tagged by language, so a Spanish voice reads Spanish and an English voice reads English. Use lang "${xl}" for the explanation and lang "en" for every English word or phrase. Example: [{"lang":"es","text":"Casi. En vez de"},{"lang":"en","text":"I go"},{"lang":"es","text":"di"},{"lang":"en","text":"I went"},{"lang":"es","text":"porque ya pasó."}]. "repeat": only if has_errors, the short natural sentence (max 14 words) the learner should say aloud now. "tone_tip": only if their message is a question, a choice or a list, one short spoken intonation reminder as segments in the same format (for example that wh-questions fall at the end and yes/no questions rise), otherwise []. With no errors, spoken_fix is [] and repeat is "".`:'',
+ 'Return ONLY valid JSON, no markdown: {"reply":"","reply_es":"","has_errors":false,"corrected":"","native":"","notes":[{"wrong":"","right":"","why":""}],"pron_tip":"","words":[{"en":"","es":""}]'+(voice?',"spoken_fix":[{"lang":"","text":""}],"repeat":"","tone_tip":[]':'')+'}',
+ hist?'Conversation so far:\n'+hist:'',userText!=null?`Learner's last message: """${userText}"""`:''].filter(Boolean).join('\n\n')}
+function clean(r,orig){const s=v=>typeof v==='string'?v.trim():'';r=r||{};
+ const o={reply:s(r.reply),reply_es:s(r.reply_es),corrected:s(r.corrected),native:s(r.native),pron_tip:s(r.pron_tip),
+  notes:Array.isArray(r.notes)?r.notes.slice(0,5).map(n=>({wrong:s(n&&n.wrong),right:s(n&&n.right),why:s(n&&n.why)})).filter(n=>n.right||n.why):[],
+  words:Array.isArray(r.words)?r.words.slice(0,3).map(w=>({en:s(w&&w.en),es:s(w&&w.es)})).filter(w=>w.en):[]};
+ const seg=a=>Array.isArray(a)?a.slice(0,10).map(x=>({l:x&&x.lang==='en'?'en':'es',t:s(x&&x.text)})).filter(x=>x.t):[];
+ o.fix=seg(r.spoken_fix);o.repeat=s(r.repeat);o.tone=seg(r.tone_tip);
+ o.has_errors=!!r.has_errors&&!!o.corrected&&(orig==null||key(o.corrected)!==key(orig));if(!o.has_errors){o.notes=o.notes.filter(n=>n.why&&!n.wrong);o.fix=[];o.repeat=''}return o}
+function addWords(ws){for(const w of ws){if(!S.words.some(x=>key(x.en)===key(w.en)))S.words.unshift(w)}S.words=S.words.slice(0,300)}
+async function startScene(sc,voice){if(busy)return null;scene=sc;M=[];S.convs++;renderScn();busy=true;typingOn=true;renderChat();let out=null;
+ try{const r=clean(await ask(prompt(null,voice)));if(r.reply){M.push({who:'tutor',text:r.reply,es:r.reply_es,words:r.words});addWords(r.words);if(S.auto&&!voice)speak(r.reply)}save();out=r}
+ catch(e){M.push({who:'sys',text:errMsg(e),retry:()=>startScene(sc)});out={err:e}}
+ busy=false;typingOn=false;renderChat();scrollEnd();return out}
+async function exchange(text,voice){
+ if(M.some(m=>m.ex)){M=[];if(!scene){scene=FREE;S.convs++;renderScn()}}
+ M=M.filter(m=>m.who!=='sys');const me={who:'me',text};M.push(me);busy=true;typingOn=true;renderChat();
+ try{const r=clean(await ask(prompt(text,voice)),text);me.corr=r;
+  if(r.has_errors){S.notebook.unshift({o:text,c:r.corrected,n:r.native,notes:r.notes,d:today()});S.notebook=S.notebook.slice(0,200)}
+  addWords(r.words);S.msgs++;markDay();S.recent.push(text);S.recent=S.recent.slice(-30);
+  if(r.reply)M.push({who:'tutor',text:r.reply,es:r.reply_es,words:r.words});save();return r}
+ catch(e){me.err=errMsg(e);me.retry=()=>{M=M.filter(x=>x!==me);send(text)};throw e}
+ finally{busy=false;typingOn=false;renderChat();renderHead()}}
+async function send(text){text=text.trim();if(!text||busy)return;$('#msg').value='';fit();scrollEnd();
+ try{const r=await exchange(text,false);if(r.reply&&S.auto)speak(r.reply)}catch(e){}scrollEnd()}
+const fit=()=>{const t=$('#msg');t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'};
+$('#msg').addEventListener('input',fit);
+$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('#msg').value)}});
+$('#composer').addEventListener('submit',e=>{e.preventDefault();if(dOn&&dict)dict.stop().catch(()=>{});send($('#msg').value)});
+
+/* ---------- intonation lab ---------- */
+let T={i:0,cur:null,user:null,met:null,wordRes:''};
+const list=()=>(BANK[S.level]||[]).concat((S.custom&&S.custom[S.level])||[]);
+function loadSentence(o,label){T.cur=parseSentence(o);T.user=null;T.met=null;T.wordRes='';T.label=label||'';$('#said').value='';$('#wordOut').textContent='';$('#toneOut').textContent='';renderTone()}
+function practice(text){loadSentence({t:text,es:'',p:guessPattern(text)},'Frase de tu conversación');go('tone')}
+function renderTone(){const c=T.cur;if(!c)return;
+ $('#toneCount').textContent=T.label||`Nivel ${S.level} · frase ${T.i+1} de ${list().length}`;
+ const p=$('#sent');p.textContent='';c.words.forEach((w,i)=>{p.append(w.s?el('span','st',w.w):document.createTextNode(w.w));if(i<c.words.length-1)p.append(document.createTextNode(' '))});
+ $('#sentEs').textContent=c.es||'';
+ $('#pat').innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${PATS[c.p].arrow}"/></svg>`;$('#pat').append(document.createTextNode(PATS[c.p].es));
+ $('#patNote').textContent=c.note||PATS[c.p].note;drawMelody()}
+const svg=$('#melody svg');
+function drawMelody(){const c=T.cur;if(!c)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const pl=12,pr=12,pt=16,pb=56,x=t=>pl+t*(W-pl-pr),y=v=>pt+(10-v)/18*(H-pt-pb);
+ const mc=c.model;let o=`<line class="g0" x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}"/>`;
+ o+=`<path class="mline" d="${mc.curve.map((v,k)=>(k?'L':'M')+x(k/(mc.curve.length-1)).toFixed(1)+' '+y(v).toFixed(1)).join('')}"/>`;
+ if(T.user&&T.user.length){let d='',prev=null;for(const q of T.user){const v=Math.max(-8,Math.min(10,q.v));d+=(prev&&q.t-prev.t<.035?'L':'M')+x(q.t).toFixed(1)+' '+y(v).toFixed(1);prev=q}o+=`<path class="uline" d="${d}"/>`}
+ const many=c.words.length>9||(W<520&&c.words.length>5);
+ c.words.forEach((w,i)=>{if(many&&!w.s&&i!==0&&i!==c.words.length-1)return;const s=mc.spans[i],lab=w.w.replace(/[^A-Za-z0-9'’]/g,'');
+  o+=`<text class="wl${w.s?' st':''}" x="${x(s.c).toFixed(1)}" y="${H-pb+(i%2?42:22)}" text-anchor="middle">${esc(w.s?lab.toUpperCase():lab)}</text>`});
+ svg.innerHTML=o}
+const ro=new ResizeObserver(drawMelody);ro.observe(svg);
+$('#prevS').onclick=()=>{const n=list().length;T.i=(T.i-1+n)%n;loadSentence(list()[T.i])};
+$('#nextS').onclick=()=>{const n=list().length;T.i=(T.i+1)%n;loadSentence(list()[T.i])};
+$('#playN').onclick=()=>speak(T.cur.plain);$('#playS').onclick=()=>speak(T.cur.plain,.72);
+$('#checkW').onclick=()=>{const said=$('#said').value.trim(),out=$('#wordOut');out.textContent='';if(!said){out.append(el('p','small','Primero dicta la frase con el micrófono.'));return}
+ const A=T.cur.words.map(w=>w.w),ops=lcs(A.map(key),said.split(/\s+/).filter(Boolean).map(key));const ok=new Set(ops.filter(o=>o[0]==='=').map(o=>o[1]));
+ const p=el('p','sent');p.style.fontSize='24px';A.forEach((w,i)=>{p.append(ok.has(i)?document.createTextNode(w):el('s','del',w),document.createTextNode(' '))});
+ const miss=A.filter((w,i)=>!ok.has(i)).map(w=>w.replace(/[^A-Za-z0-9'’]/g,'')),pct=Math.round(100*ok.size/A.length);
+ out.append(el('span','score',pct+'% de palabras reconocidas'),p,el('p',null,miss.length?`El dictado no reconoció: ${miss.join(', ')}. Escúchalas en modo lento y repítelas exagerando la sílaba fuerte.`:'¡Todas las palabras se entendieron!'));
+ T.wordRes=miss.length?'not recognized: '+miss.join(', '):'all words recognized'};
+$('#aud').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)analyzeAudio(f)});
+let recOn=false;
+if(window.NTRec){$('#recBtn').hidden=false;$('#recBtn').onclick=async()=>{const b=$('#recBtn'),out=$('#toneOut');
+ if(!recOn){if(window.NTRec.start()===false){out.textContent='Permite el micrófono y vuelve a tocar Grabar.';return}recOn=true;b.textContent='Detener y analizar';out.textContent='Grabando… di la frase completa y luego toca Detener.';return}
+ recOn=false;b.textContent='Grabar con el micrófono';try{analyzeAudio(await window.NTRec.stop())}catch(e){out.textContent='No se grabó audio. Intenta otra vez.'}}}
+async function analyzeAudio(f){const out=$('#toneOut');out.textContent='Analizando tu voz…';
+ try{const fr=await pitchTrack(f);const r=metrics(fr);if(!r){out.textContent='No detecté suficiente voz. Graba en un lugar silencioso, cerca del micrófono, y di la frase completa.';return}
+  T.user=r.pts;T.met=r;drawMelody();showTone(r)}
+ catch(err){out.textContent='No pude leer ese archivo. Prueba con una nota de voz (m4a, mp3, wav) o un video corto grabado con el celular.'}}
+async function pitchTrack(file){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),buf=await file.arrayBuffer();
+ const au=await new Promise((res,rej)=>{const p=ac.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});try{ac.close()}catch(e){}
+ const sr0=au.sampleRate,f=Math.max(1,Math.round(sr0/11025)),sr=sr0/f,len=Math.min(au.length,Math.round(sr0*15)),n=Math.floor(len/f),y=new Float32Array(n),chs=[];
+ for(let c=0;c<au.numberOfChannels;c++)chs.push(au.getChannelData(c));
+ for(let i=0;i<n;i++){let s=0;for(let c=0;c<chs.length;c++)for(let k=0;k<f;k++)s+=chs[c][i*f+k];y[i]=s/(f*chs.length)}
+ const win=Math.round(sr*.04),hop=Math.round(sr*.01),lo=Math.floor(sr/420),hi=Math.ceil(sr/70),F=[];
+ for(let s=0;s+win+hi<n;s+=hop){let m=0;for(let i=0;i<win;i++)m+=y[s+i];m/=win;let e=0;for(let i=0;i<win;i++){const v=y[s+i]-m;e+=v*v}F.push({s,t:s/sr,rms:Math.sqrt(e/win),f0:null})}
+ const sorted=F.map(q=>q.rms).sort((a,b)=>a-b),top=sorted[Math.floor(sorted.length*.95)]||0,thr=Math.max(.004,top*.14),r=new Float32Array(hi+2);
+ for(const q of F){if(q.rms<thr)continue;let best=0;
+  for(let L=lo;L<=hi+1;L++){let a=0,e1=0,e2=0;for(let i=0;i<win;i++){const u=y[q.s+i],v=y[q.s+i+L];a+=u*v;e1+=u*u;e2+=v*v}r[L]=a/Math.sqrt(e1*e2+1e-12);if(L<=hi&&r[L]>best)best=r[L]}
+  if(best<.55)continue;let L=-1;for(let k=lo+1;k<hi;k++){if(r[k]>=r[k-1]&&r[k]>=r[k+1]&&r[k]>=.88*best){L=k;break}}if(L<0)continue;
+  const den=r[L-1]-2*r[L]+r[L+1],sh=den?.5*(r[L-1]-r[L+1])/den:0;q.f0=sr/(L+Math.max(-1,Math.min(1,sh)))}
+ return F}
+function metrics(F){let V=F.filter(q=>q.f0);if(V.length<15)return null;
+ const med=a=>{const s=[...a].sort((x,z)=>x-z);return s[Math.floor(s.length/2)]};let m0=med(V.map(q=>q.f0));
+ for(const q of V){if(q.f0>1.8*m0)q.f0/=2;else if(q.f0<.55*m0)q.f0*=2}
+ V=V.filter((q,i)=>{const a=V[i-1],b=V[i+1];return(a&&q.t-a.t<.025)||(b&&b.t-q.t<.025)});if(V.length<15)return null;
+ m0=med(V.map(q=>q.f0));let st=V.map(q=>12*Math.log2(q.f0/m0));st=st.map((v,i)=>med(st.slice(Math.max(0,i-2),i+3)));
+ const t0=V[0].t,t1=V[V.length-1].t,span=Math.max(.2,t1-t0),mm=med(T.cur.model.curve);
+ const pts=V.map((q,i)=>({t:(q.t-t0)/span,v:st[i]+mm}));
+ const srt=[...st].sort((a,b)=>a-b),pc=p=>srt[Math.min(srt.length-1,Math.floor(p*srt.length))],range=pc(.95)-pc(.1);
+ const k0=Math.floor(V.length*.7),X=V.slice(k0).map(q=>q.t),Y=st.slice(k0),mx=X.reduce((a,b)=>a+b,0)/X.length,my=Y.reduce((a,b)=>a+b,0)/Y.length;
+ let nu=0,de=0;X.forEach((x,i)=>{nu+=(x-mx)*(Y[i]-my);de+=(x-mx)**2});const delta=de?nu/de*(X[X.length-1]-X[0]):0;
+ let pk=0;st.forEach((v,i)=>{if(v>st[pk])pk=i});const pkT=pts[pk].t,sp=T.cur.model.spans;let wi=sp.findIndex(s=>pkT>=s.a&&pkT<=s.b);if(wi<0)wi=pkT<.5?0:sp.length-1;
+ const syll=T.cur.words.reduce((a,w)=>a+w.n,0);return{pts,range,delta,pace:syll/span,peak:T.cur.words[wi],span}}
+function showTone(r){const out=$('#toneOut'),c=T.cur,ul=el('ul','res'),add=(good,txt)=>{const li=el('li',good?'':'fix',txt);ul.append(li)};
+ const det=r.delta>1.5?'up':r.delta<-1.5?'down':'flat',exp=c.p==='rise'?'up':c.p==='flat'?'flat':'down',d=Math.abs(r.delta).toFixed(1);
+ if(exp==='flat')add(r.range<7&&Math.abs(r.delta)<3,r.range<7?'Tono plano y controlado: suena a sarcasmo, bien.':'Para el sarcasmo, mantén la voz más plana y baja, sin subir en la última palabra.');
+ else if(det===exp)add(true,`Final: tu voz ${exp==='up'?'sube':'baja'} al final (${d} semitonos), como debe ser.`);
+ else if(exp==='down')add(false,det==='up'?`Final: tu voz sube (${d} semitonos), pero esta frase debe bajar. Termina con la voz más grave, como cuando das algo por terminado.`:'Final: casi plano. Deja caer la voz claramente en la última palabra con fuerza.');
+ else add(false,'Final: esta frase debe subir. Sube la voz en la última palabra, como si te sorprendiera la respuesta.');
+ const R=r.range.toFixed(1);
+ if(c.p!=='flat'){if(r.range<4.5)add(false,`Tu melodía es muy plana (${R} semitonos). El inglés sube y baja más que el español: exagera la palabra subrayada.`);else if(r.range>15)add(true,`Mucha expresión (${R} semitonos). Bien para emociones; cuida que el pico caiga en la palabra subrayada.`);else add(true,`Buen rango de melodía (${R} semitonos).`)}
+ const P=r.pace.toFixed(1);if(r.pace<2.25)add(false,`Vas lento (${P} sílabas por segundo). Los nativos unen palabras: “Do you” suena “d’ya”.`);else if(r.pace>6.5)add(false,`Vas muy rápido (${P} sílabas por segundo). Baja un poco la velocidad y marca la sílaba fuerte.`);else add(true,`Buen ritmo (${P} sílabas por segundo).`);
+ if(r.peak)add(r.peak.s,`Tu punto más alto cayó cerca de “${r.peak.w.replace(/[^A-Za-z']/g,'')}” (aprox.).${r.peak.s?' Es una palabra con fuerza: bien.':' La fuerza debería ir en las palabras subrayadas.'}`);
+ out.textContent='';out.append(ul,el('p','small','Medición aproximada a partir del tono de tu voz; úsala como guía junto con tu oído.'));
+ const b=el('button','btn alt','Pedir consejo a Maya');b.type='button';const tip=el('div','out');b.onclick=()=>coach(b,tip);out.append(b,tip)}
+async function coach(b,box){const c=T.cur,r=T.met,L=lvl();b.disabled=true;box.textContent='Maya está escuchando tus datos…';
+ try{const v=await ask(`You are Maya, an American English pronunciation coach for a Mexican Spanish speaker at level ${L.c}. They recorded the sentence: "${c.plain}". Expected intonation: ${PATS[c.p].en}. Stressed words: ${c.words.filter(w=>w.s).map(w=>w.w).join(', ')}. Measured from their recording by pitch tracking (approximate): final pitch movement ${r.delta.toFixed(1)} semitones, pitch range ${r.range.toFixed(1)} semitones, speaking rate ${r.pace.toFixed(1)} syllables per second, highest pitch near the word "${r.peak?r.peak.w:''}". Speech recognition check: ${T.wordRes||'not done'}. Give exactly 3 short, concrete, encouraging coaching tips in ${explLang()==='Spanish'?'Spanish':'simple English'}: how to move the voice, which word to stress, and one linking or reduction tip for this exact sentence. Also "say_it_like": a simple respelling of how a native says it, with the stressed syllable in capitals. Return ONLY JSON: {"tips":["","",""],"say_it_like":""}`);
+  box.textContent='';const s=x=>typeof x==='string'?x:'';if(s(v.say_it_like)){const p=el('p');p.append(el('b',null,'Así suena: '),el('span','hand',v.say_it_like));p.lastChild.style.fontSize='24px';box.append(p)}
+  const ul=el('ul','res');(Array.isArray(v.tips)?v.tips:[]).slice(0,4).forEach(t=>{if(s(t))ul.append(el('li',null,t))});box.append(ul)}
+ catch(e){box.textContent=errMsg(e)}b.disabled=false}
+$('#moreS').onclick=async()=>{const b=$('#moreS'),o=$('#moreOut'),L=lvl();b.disabled=true;o.textContent='Maya está escribiendo frases…';
+ try{const v=await ask(`Create 5 short practice sentences for a Mexican Spanish speaker at English level ${L.c} (${L.en}) to practice American English intonation and word stress in everyday US situations. Mix statements, wh-questions, yes/no questions, one choice question (A or B?) and one list. Mark the stressed words with asterisks like *this*. "p" must be one of: fall, rise, choice, list, flat. "es" = Mexican Spanish translation. "note" = one short tip in Spanish. Return ONLY JSON: {"items":[{"t":"","es":"","p":"","note":""}]}`);
+  const items=(Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x.t==='string'&&/[a-z]/i.test(x.t)&&x.t.length<160).slice(0,5).map(x=>({t:x.t,es:typeof x.es==='string'?x.es:'',p:PATS[x.p]?x.p:'',note:typeof x.note==='string'?x.note:''}));
+  if(!items.length)throw{code:'parse'};S.custom=S.custom||{};S.custom[S.level]=((S.custom[S.level])||[]).concat(items).slice(-30);save();
+  T.i=list().length-items.length;loadSentence(list()[T.i]);o.textContent=`Listo: ${items.length} frases nuevas agregadas a tu nivel.`}
+ catch(e){o.textContent=errMsg(e)}b.disabled=false};
+
+/* ---------- notebook ---------- */
+function renderBook(){
+ $('#stats').innerHTML=[[S.msgs,'mensajes'],[S.notebook.length,'correcciones'],[S.words.length,'palabras'],[streak(),'días seguidos']].map(([n,l])=>`<div class="stat"><b>${+n||0}</b><span>${l}</span></div>`).join('');
+ const nb=$('#notes');nb.textContent='';
+ if(!S.notebook.length)nb.append(el('p','empty','Aún no hay correcciones. Conversa con Maya y aquí se guardan tus errores para repasarlos.'));
+ S.notebook.slice(0,60).forEach((x,i)=>{const d=el('div','item');d.append(el('p','o',x.o),el('p','c',x.c));if(x.n&&key(x.n)!==key(x.c))d.append(el('p','n','Nativo: '+x.n));
+  for(const n of x.notes||[])d.append(el('p','n small',(n.wrong?n.wrong+' → ':'')+n.right+(n.why?' — '+n.why:'')));
+  const a=el('div','acts');if(hasSpeech())a.append(sbtn('Escuchar',()=>speak(x.n||x.c),SPK));a.append(sbtn('Practicar',()=>practice(x.n||x.c)),sbtn('Ya lo domino',()=>{S.notebook.splice(i,1);save();renderBook()}));d.append(a);nb.append(d)});
+ const vb=$('#vocab');vb.textContent='';if(!S.words.length)vb.append(el('p','empty','Las palabras nuevas que use Maya aparecerán aquí.'));
+ S.words.slice(0,120).forEach(w=>{const b=el('button','word');b.type='button';b.append(el('mark',null,w.en),el('span',null,w.es?' · '+w.es:''));b.onclick=()=>speak(w.en);vb.append(b)});
+ const ev=$('#evalOut');ev.textContent='';if(S.evalRes)showEval(S.evalRes);
+ $('#expl').value=S.expl;$('#auto').checked=!!S.auto;$('#rate').value=String(S.rate);$('#voice').value=S.voice;
+ $('#where').textContent=window.NT_ANDROID?'Tu progreso se guarda en este teléfono.':dbRef?'Tu progreso se guarda en tu cuenta de Claude y te sigue en tus dispositivos.':'Tu progreso se guarda en este dispositivo.';
+ if(window.NTKey){$('#provider').value=window.NTKey.provider();$('#model').value=window.NTKey.speed();keyUI()}}
+function keyUI(){if(!window.NTKey)return;const g=window.NTKey.provider()!=='claude',h=$('#keyHelp');h.textContent='';
+ if(g){h.append('Crea tu clave gratis con tu cuenta de Google en ');const a=el('a',null,'aistudio.google.com/apikey');a.href='https://aistudio.google.com/apikey';h.append(a,' y pégala aquí. En el plan gratis, Google puede usar lo que le envías para mejorar sus productos: no le digas datos personales.')}
+ else{h.append('Crea tu clave en ');const a=el('a',null,'console.anthropic.com');a.href='https://console.anthropic.com';h.append(a,'. Claude se paga por uso.')}
+ $('#apiKey').placeholder=g?'Pega tu clave de Gemini':'sk-ant-…';$('#keyMsg').textContent=window.NTKey.has()?'Clave guardada. Maya está lista.':'Todavía no hay clave: Maya no podrá contestar.'}
+if(window.NTKey){$('#saveKey').onclick=()=>{const k=$('#apiKey').value.trim(),g=window.NTKey.provider()!=='claude';
+  if(!g&&!/^sk-ant-/.test(k)){$('#keyMsg').textContent='Esa no parece una clave de Claude: debe empezar con sk-ant-.';return}
+  if(k.length<20){$('#keyMsg').textContent='Esa clave está incompleta. Cópiala completa y vuelve a pegarla.';return}
+  window.NTKey.set(k);$('#apiKey').value='';keyUI();renderDrive()};
+ $('#provider').onchange=e=>{window.NTKey.setProvider(e.target.value);keyUI();renderDrive()};
+ $('#model').onchange=e=>window.NTKey.setSpeed(e.target.value)}
+function showEval(v){const ev=$('#evalOut');ev.textContent='';const s=x=>typeof x==='string'?x:'';
+ ev.append(el('span','score','Nivel estimado: '+s(v.level)),el('p',null,s(v.why)));
+ const ul=el('ul','res');(v.strengths||[]).forEach(t=>s(t)&&ul.append(el('li',null,t)));(v.focus||[]).forEach(t=>s(t)&&ul.append(el('li','fix',t)));ev.append(ul);
+ if(LEVELS.some(l=>l.c===v.level)&&v.level!==S.level)ev.append(sbtn('Usar el nivel '+v.level,()=>setLevel(v.level)))}
+$('#evalBtn').onclick=async()=>{const b=$('#evalBtn'),ev=$('#evalOut');if(S.recent.length<4){ev.textContent=`Necesito al menos 4 mensajes tuyos; llevas ${S.recent.length}. Conversa un poco más con Maya.`;return}
+ b.disabled=true;ev.textContent='Maya está revisando tus mensajes…';
+ try{const v=await ask(`Estimate the CEFR English level (A0, A1, A2, B1, B2, C1 or C2; A0 = absolute beginner) of a Mexican Spanish speaker from these messages they wrote or dictated in conversation practice:\n${S.recent.map(m=>'- '+m).join('\n')}\nReturn ONLY JSON: {"level":"","why":"","strengths":["",""],"focus":["","",""]} with why, strengths and focus in short Spanish.`);
+  const s=x=>typeof x==='string'?x:'';S.evalRes={level:s(v.level).toUpperCase().slice(0,2),why:s(v.why),strengths:(Array.isArray(v.strengths)?v.strengths:[]).filter(s).slice(0,3),focus:(Array.isArray(v.focus)?v.focus:[]).filter(s).slice(0,4)};save();showEval(S.evalRes)}
+ catch(e){ev.textContent=errMsg(e)}b.disabled=false};
+$('#expl').onchange=e=>{S.expl=e.target.value;save()};$('#auto').onchange=e=>{S.auto=e.target.checked;save()};
+$('#rate').onchange=e=>{S.rate=+e.target.value;save()};$('#voice').onchange=e=>{S.voice=e.target.value;save();speak('Hi! This is my new voice.')};
+let wipeArm=false;$('#wipe').onclick=e=>{const b=e.currentTarget;if(!wipeArm){wipeArm=true;b.textContent='Toca otra vez para borrar todo';setTimeout(()=>{wipeArm=false;b.textContent='Borrar mi progreso'},4000);return}
+ wipeArm=false;b.textContent='Borrar mi progreso';S=Object.assign({},D,{level:S.level,name:S.name});save();renderAll()};
+
+
+/* ---------- hands-free (driving) ---------- */
+const HF={on:false,state:'idle',buf:'',part:'',target:'',tries:0,pending:null,ignoreUntil:0,skipFinalUntil:0,silT:0,spT:0,sayId:0,wake:null,ac:null,restarts:[],selfStop:false,lastSet:null,pc:0};
+const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const WAKE='(?:ok|okay|okey|oki|oquei|o k)';
+const COMMIT=new RegExp('(?:^|\\s)'+WAKE+'\\s+(?:maya|maia|mya|mia|mayan|respuesta|respuestas|aplicacion|app)$');
+const CUT=/[\s,.;:!?¡¿-]*\b(?:o\.?\s?k\.?|okay|okey|oki|oquei)[\s,.]*\b(?:maya|maia|mya|mia|mayan|respuestas?|aplicaci[oó]n|app)\b[\s.!?]*$/i;
+const PRE='^(?:'+WAKE+'\\s+)?(?:maya\\s+)?';
+const CMDS=[
+ [new RegExp(PRE+'(?:repite|repitelo|repitemelo|repeat|repeat that|say that again|otra vez)$'),()=>hfRepeat(0)],
+ [new RegExp(PRE+'(?:mas lento|mas despacio|despacio|slower|slowly|slow down)$'),()=>hfRepeat(.72)],
+ [new RegExp(PRE+'(?:en espanol|traduce|traducelo|traduccion|translate|in spanish)$'),()=>hfSpanish()],
+ [new RegExp(PRE+'(?:borra|borralo|borrar|de nuevo|desde el principio|start over|delete that)$'),()=>hfClear()],
+ [new RegExp(PRE+'(?:cambia de tema|cambiar de tema|otro tema|otra situacion|new topic|change topic|next topic)$'),()=>hfNext()],
+ [new RegExp(PRE+'(?:ayuda|comandos|help)$'),()=>hfHelp()],
+ [new RegExp(PRE+'(?:alto|detente|termina|terminar|stop|para|pausa)$'),()=>hfSay([{t:'Listo, terminamos por hoy. ¡Buen viaje!',l:'es'}],hfStop)]];
+const HFTXT={idle:'Listo para empezar',listen:'Te escucho',repeat:'Repite la frase',speaking:'Maya habla',thinking:'Maya piensa…'};
+const xlang=()=>explLang()==='Spanish'?'es':'en';
+function praise(l){const a=l==='es'?['¡Bien dicho!','¡Perfecto!','¡Muy bien!','¡Eso!']:['Nice!','Perfect.','Great job.','You got it.'];return a.at(HF.pc++%a.length)}
+function lastTutor(){for(let i=M.length-1;i>=0;i--)if(M[i].who==='tutor'&&!M[i].ex)return M[i];return null}
+function voiceFor(l){if(!synth)return null;const vs=synth.getVoices(),re=l==='es'?/^es[-_](MX|US|419)/i:/^en[-_]US/i,any=l==='es'?/^es/i:/^en/i,list=vs.filter(v=>re.test(v.lang));
+ return list.find(v=>/google|natural|paulina|samantha|aria|jenny|dalia|jorge/i.test(v.name))||list[0]||vs.find(v=>any.test(v.lang))||null}
+function hfUI(){$('#orb').className='orb '+(HF.on?HF.state:'');$('#dState').textContent=HF.on?(HFTXT[HF.state]||''):HFTXT.idle}
+function audioUnlock(){try{if(!HF.ac){const AC=window.AudioContext||window.webkitAudioContext;HF.ac=new AC()}if(HF.ac.resume)HF.ac.resume()}catch(e){}try{if(synth)synth.getVoices()}catch(e){}}
+function beep(fs){const ac=HF.ac;if(!ac)return;try{let t=ac.currentTime+.01;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.18);t+=.13}}catch(e){}}
+async function keepAwake(){try{if(navigator.wakeLock&&!HF.wake){HF.wake=await navigator.wakeLock.request('screen');HF.wake.addEventListener('release',()=>{HF.wake=null})}}catch(e){}}
+function hfSay(segs,after){segs=segs.filter(x=>x&&x.t);const id=++HF.sayId;HF.state='speaking';hfUI();clearTimeout(HF.silT);clearTimeout(HF.spT);
+ const done=()=>{if(HF.sayId!==id||HF.state!=='speaking')return;clearTimeout(HF.spT);HF.ignoreUntil=Date.now()+700;if(after)after();else hfListen('listen')};
+ if(!segs.length){done();return}
+ HF.lastSet=new Set(segs.flatMap(x=>x.t.split(/\s+/).map(key)).filter(Boolean));
+ $('#dLive').textContent=segs.map(x=>x.t).join(' ');
+ if(synth){try{synth.cancel()}catch(e){}let n=0;segs.forEach((x,i)=>{try{const u=new SpeechSynthesisUtterance(x.t);u.lang=x.l==='es'?'es-MX':'en-US';const v=voiceFor(x.l);if(v)u.voice=v;u.rate=x.r||(x.l==='en'?(+S.rate||1):1.05);if(i===segs.length-1){u.onend=done;u.onerror=done}synth.speak(u)}catch(e){}n+=x.t.length});HF.spT=setTimeout(done,n*110+4000);return}
+ if(tts&&dict){HF.selfStop=true;const fin=()=>{if(HF.sayId!==id)return;hfResume();done()};const go=()=>{if(HF.sayId===id)tts.speak(segs.map(x=>({text:x.t,voice:S.voice,language:x.l,rate:x.r||(x.l==='en'?(+S.rate||1):1)}))).then(fin,fin)};dict.stop().then(go,go);return}
+ done()}
+function hfResume(){HF.selfStop=false;if(!HF.on)return;try{const p=dict.start();if(p&&p.catch)p.catch(()=>hfNeedTap())}catch(e){hfNeedTap()}}
+function hfListen(st,label){if(!HF.on)return;HF.state=st;HF.buf='';HF.part='';hfUI();beep(st==='repeat'||st==='lrep'?[523,784]:[660,880]);
+ $('#dLive').textContent=label||(st==='repeat'?'Repite: '+HF.target:'Habla en inglés y di “okay Maya” al terminar.')}
+function stripEcho(t){const ws=t.split(/\s+/).filter(Boolean);if(!HF.lastSet||HF.state!=='listen'||Date.now()-HF.ignoreUntil>1500)return t;let i=0;while(i<ws.length&&HF.lastSet.has(key(ws[i])))i++;return i>=3||i===ws.length?ws.slice(i).join(' '):t}
+function hfHear(text,fin){if(!HF.on)return;
+ if(fin&&Date.now()<HF.skipFinalUntil){HF.skipFinalUntil=0;return}
+ if((HF.state!=='listen'&&HF.state!=='repeat'&&!LS.has(HF.state))||Date.now()<HF.ignoreUntil)return;
+ text=stripEcho(String(text||''));
+ if(LS.has(HF.state)){learnHear(text,fin);return}
+ if(fin){if(text)HF.buf=(HF.buf+' '+text).trim();HF.part=''}else HF.part=text;
+ const full=(HF.buf+' '+HF.part).trim(),n=nrm(full);$('#dLive').textContent=full||'…';if(!n)return;
+ if(COMMIT.test(n)){const said=full.replace(CUT,'').trim();if(!fin)HF.skipFinalUntil=Date.now()+2500;HF.buf='';HF.part='';if(said)hfCommit(said);return}
+ if(fin){for(const [re,fn] of CMDS){if(re.test(n)){HF.buf='';HF.part='';beep([440]);fn();return}}}
+ if(S.autoSend){clearTimeout(HF.silT);HF.silT=setTimeout(()=>{const t=(HF.buf+' '+HF.part).trim();if(t&&(HF.state==='listen'||HF.state==='repeat')){const hp=!!HF.part;HF.buf='';HF.part='';if(hp)HF.skipFinalUntil=Date.now()+2500;hfCommit(t)}},3000)}}
+async function hfCommit(said){if(!HF.on)return;beep([520]);
+ if(HF.state==='repeat'){hfCheckRepeat(said);return}
+ HF.state='thinking';hfUI();$('#dLive').textContent='Tú: '+said;const xl=xlang();
+ try{const r=await exchange(said,true);if(!HF.on)return;HF.pending=r;
+  if(r.has_errors){HF.target=r.repeat||r.native||r.corrected;HF.tries=0;
+   const fix=r.fix.length?r.fix:[{t:xl==='es'?'Casi. Se dice así:':'Almost. Say it like this:',l:xl},{t:r.corrected,l:'en'}];
+   hfSay([...fix,{t:xl==='es'?'Repite conmigo.':'Repeat after me.',l:xl},{t:HF.target,l:'en',r:.9}],()=>hfListen('repeat'))}
+  else hfSay([{t:praise(xl),l:xl},...r.tone,{t:r.reply,l:'en'}],()=>hfListen('listen'))}
+ catch(e){if(HF.on)hfSay([{t:errMsg(e),l:'es'}],()=>hfListen('listen'))}}
+function hfCheckRepeat(said){const xl=xlang(),A=HF.target.split(/\s+/).filter(Boolean),ops=lcs(A.map(key),said.split(/\s+/).filter(Boolean).map(key)),ok=new Set(ops.filter(o=>o[0]==='=').map(o=>o[1]));
+ const pct=ok.size/Math.max(1,A.length),miss=A.filter((w,i)=>!ok.has(i)).map(w=>w.replace(/[^A-Za-z0-9'’]/g,'')).filter(Boolean),r=HF.pending||{reply:'',tone:[]};
+ $('#dLive').textContent='Tú: '+said;
+ if(pct>=.8)hfSay([{t:praise(xl),l:xl},...(r.tone||[]),{t:r.reply,l:'en'}],()=>hfListen('listen'));
+ else if(HF.tries<1){HF.tries++;hfSay([{t:xl==='es'?'Casi. No te entendí:':'Almost. I didn’t catch:',l:xl},{t:miss.slice(0,3).join(', '),l:'en',r:.8},{t:xl==='es'?'Escucha otra vez.':'Listen again.',l:xl},{t:HF.target,l:'en',r:.8},{t:xl==='es'?'Repite.':'Your turn.',l:xl}],()=>hfListen('repeat'))}
+ else hfSay([{t:xl==='es'?'Va mejorando. La guardé en tu cuaderno para practicarla después. Seguimos.':'Getting better. It’s saved in your notebook. Let’s keep going.',l:xl},{t:r.reply,l:'en'}],()=>hfListen('listen'))}
+function hfBack(){return HF.state==='repeat'?'repeat':'listen'}
+function hfRepeat(rate){const st=hfBack(),lt=lastTutor(),t=st==='repeat'?HF.target:lt&&lt.text;if(!t){hfListen(st);return}hfSay([{t,l:'en',r:rate||undefined}],()=>hfListen(st))}
+function hfSpanish(){const st=hfBack(),lt=lastTutor();hfSay([{t:lt&&lt.es?lt.es:'Todavía no hay nada que traducir.',l:'es'}],()=>hfListen(st))}
+function hfClear(){const st=hfBack();hfSay([{t:'Listo, empieza de nuevo.',l:'es'}],()=>hfListen(st))}
+function hfHelp(){const st=hfBack();hfSay([{t:'Al terminar de hablar di',l:'es'},{t:'okay Maya.',l:'en'},{t:'También puedes decir: repite, más lento, en español, borra, cambia de tema, o alto para terminar.',l:'es'}],()=>hfListen(st))}
+function hfNext(){const list=(SCN[S.level]||[]).concat([FREE]),i=list.indexOf(scene),sc=list.at((i+1)%list.length);hfSay([{t:'Cambiamos de tema: '+sc[0]+'.',l:'es'}],()=>hfScene(sc))}
+async function hfScene(sc){if(!HF.on)return;HF.state='thinking';hfUI();$('#dLive').textContent='Situación: '+sc[0];const r=await startScene(sc,true);if(!HF.on)return;
+ if(r&&r.reply)hfSay([{t:r.reply,l:'en'}],()=>hfListen('listen'));else hfSay([{t:errMsg(r&&r.err),l:'es'}],()=>hfListen('listen'))}
+function hfBegin(){if(S.hfMode==='learn'){learnBegin();return}const lt=lastTutor();if(lt&&M[M.length-1]===lt)hfSay([{t:lt.text,l:'en'}],()=>hfListen('listen'));else hfScene(scene||(SCN[S.level]||[FREE]).at(0))}
+function pickDriveScene(sc){if(HF.on){hfScene(sc);return}scene=sc;M=[];renderScn();renderChat();$('#dLive').textContent='Situación: '+sc[0]+'. Toca Empezar.'}
+function hfStop(){HF.on=false;HF.state='idle';HF.sayId++;clearTimeout(HF.silT);clearTimeout(LN.timer);clearTimeout(HF.spT);try{if(dict)dict.stop().catch(()=>{})}catch(e){}try{if(synth)synth.cancel()}catch(e){}
+ try{if(HF.wake)HF.wake.release()}catch(e){}HF.wake=null;$('#tap').hidden=true;$('#dLive').textContent='Terminaste. Revisa tus correcciones en Conversar o en tu Cuaderno cuando estés estacionado.';renderDrive()}
+function hfLost(reason){if(!HF.on||HF.selfStop)return;if(reason==='viewer_stopped'||reason==='not_granted'||reason==='unavailable'){hfStop();if(reason!=='viewer_stopped')$('#dNote').textContent=reason==='not_granted'?'Sin permiso de micrófono, Maya no puede escucharte. Actívalo en los ajustes del teléfono.':'Este teléfono no tiene reconocimiento de voz disponible.';return}
+ const now=Date.now();HF.restarts=HF.restarts.filter(t=>now-t<15000);if(reason==='hidden'||HF.restarts.length>=3){hfNeedTap();return}
+ HF.restarts.push(now);try{const p=dict.start();if(p&&p.catch)p.catch(()=>hfNeedTap())}catch(e){hfNeedTap()}}
+function hfNeedTap(){if(!HF.on||!$('#tap').hidden)return;$('#tap').hidden=false;beep([392,330]);try{if(synth){const u=new SpeechSynthesisUtterance('Toca la pantalla para que siga escuchando.');u.lang='es-MX';const v=voiceFor('es');if(v)u.voice=v;synth.speak(u)}}catch(e){}}
+$('#tap').onclick=()=>{let p=null;try{p=dict.start()}catch(e){}$('#tap').hidden=true;HF.restarts=[];if(p&&p.catch)p.catch(()=>{$('#tap').hidden=false});keepAwake()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&HF.on){keepAwake();if(!dOn)hfNeedTap()}});
+$('#dGo').onclick=()=>{if(HF.on){hfStop();return}
+ if(!dict){$('#vm').open=true;$('#vm').scrollIntoView({block:'start',behavior:'smooth'});return}
+ let p=null;try{p=dict.start()}catch(e){}
+ if(p&&p.catch)p.catch(e=>{hfStop();$('#dNote').textContent=e&&e.code==='not_granted'?'No diste permiso al micrófono, así que Maya no puede escucharte.':'No pude abrir el micrófono. Intenta de nuevo.'});
+ HF.on=true;HF.restarts=[];audioUnlock();keepAwake();renderDrive();
+ if(S.hfMode==='learn'){hfBegin();return}hfSay([{t:'Modo manos libres. Cuando termines de hablar, di',l:'es'},{t:'okay Maya.',l:'en'}],hfBegin)};
+$('#dLvl').onclick=()=>$('#lvlBtn').click();
+$('#autoSend').onchange=e=>{S.autoSend=e.target.checked;save()};
+function voicePrompt(){const L=lvl();return `Quiero practicar inglés hablando contigo mientras manejo. Sé Maya, mi tutora de inglés de Estados Unidos. Mi nivel es ${L.c} (${L.n}). Háblame solo en inglés, con frases cortas y naturales, y empieza tú una situación real de Estados Unidos. Después de cada respuesta mía: si me equivoqué, dime en una frase corta en español qué estuvo mal y cómo lo diría un nativo, y pídeme que lo repita; cuando lo repita, dime si quedó bien y sigue la conversación. Si mi frase es una pregunta, recuérdame si la voz sube o baja al final. Si digo "repite", repite tu última frase más despacio; si digo "en español", tradúcela. Nada de listas ni símbolos: todo breve y natural al oído, porque voy manejando.`}
+$('#vmCopy').onclick=e=>{const b=e.currentTarget,t=voicePrompt();const ok=()=>{b.textContent='Copiado';setTimeout(()=>{b.textContent='Copiar instrucciones'},2500)};
+ try{navigator.clipboard.writeText(t).then(ok,()=>{selectText($('#vmText'));b.textContent='Selecciónalo y cópialo'})}catch(err){selectText($('#vmText'))}};
+function selectText(n){try{const r=document.createRange();r.selectNodeContents(n);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
+function renderDrive(){hfUI();const b=$('#dGo'),n=$('#dNote');b.textContent=HF.on?'Terminar':S.hfMode==='learn'?'Empezar lección':'Empezar a hablar con Maya';b.classList.toggle('stop',HF.on);renderLearnInfo();
+ if(dict){n.textContent=S.hfMode==='talk'&&window.NTKey&&!window.NTKey.has()?'Antes de empezar, agrega tu clave gratis en Cuaderno, en Cerebro de Maya.':'';b.disabled=false}else if(dictKnown){n.textContent='En esta pantalla no hay micrófono de manos libres: pasa dentro de la app de Claude y en iPhone. Abre este enlace en Chrome (Android o computadora), o usa el modo de voz de Claude con las instrucciones de abajo.';b.disabled=false}else{n.textContent='Revisando el micrófono…';b.disabled=true}
+ const L=lvl();$('#dLvl').textContent=`Nivel ${L.c} · cambiar`;$('#autoSend').checked=!!S.autoSend;$('#vmText').textContent=voicePrompt()}
+
+
+/* ---------- Curso: Nivel 1 (A1), 24 lecciones ---------- */
+const COURSE=[{"id":"1.1","m":"Saludos","t":"Hi, neighbor!","te":"¡Hola, vecino!","goal":"Saludar, preguntar cómo está alguien y despedirte.","w":[["hi","hola"],["good morning","buenos días"],["neighbor","vecino"],["How are you?","¿Cómo estás?"],["fine","bien"],["thanks","gracias"],["see you later","nos vemos"]],"r":[["It's eight in the morning in San Antonio, Texas.","Son las ocho de la mañana en San Antonio, Texas."],["It's a sunny day.","Es un día soleado."],["Carlos opens the door.","Carlos abre la puerta."],["His neighbor, Tom, is outside.","Su vecino, Tom, está afuera."],["“Good morning, Carlos!” says Tom.","“¡Buenos días, Carlos!”, dice Tom."],["“Hi, Tom! How are you?”","“¡Hola, Tom! ¿Cómo estás?”"],["“I'm good, thanks. And you?”","“Bien, gracias. ¿Y tú?”"],["“I'm fine, thanks.”","“Bien, gracias.”"],["Carlos goes to his truck.","Carlos va a su camioneta."],["“See you later, Tom!”","“¡Nos vemos, Tom!”"],["“Have a good day!”","“¡Que te vaya bien!”"],["Tom waves goodbye.","Tom se despide con la mano."],["Carlos smiles. He likes his new neighbor.","Carlos sonríe. Le cae bien su nuevo vecino."]],"q":[["What time is it?","¿Qué hora es?",["Eight in the morning","Eight at night","Nine in the morning"],0],["Who is Tom?","¿Quién es Tom?",["Carlos's neighbor","Carlos's brother","Carlos's boss"],0],["How is Tom?","¿Cómo está Tom?",["He's good","He's sad","He's late"],0]],"g":["El verbo to be: I am, you are","En inglés, ser y estar son el mismo verbo: to be. Con I se usa am y con you se usa are. Al hablar casi siempre se contrae: I'm, you're.",[["I'm fine.","Estoy bien."],["I'm Carlos.","Soy Carlos."],["You're my neighbor.","Eres mi vecino."]]],"pr":["La h de hi y how","La h en inglés sí suena: es un soplido suave, como una j muy ligera. Nunca es muda como en español.",["hi","hello","how","have a good day"]],"adv":["I'm good, thanks.","Los nativos casi siempre contestan I'm good en lugar de I'm fine. Fine es correcto, pero a veces suena cortante. También vas a oír How's it going? en lugar de How are you?","How's it going? I'm good, thanks!"],"p":[["Hi!","¡Hola!"],["Good morning.","Buenos días."],["How are you?","¿Cómo estás?"],["I'm good, thanks.","Bien, gracias."],["And you?","¿Y tú?"],["See you later!","¡Nos vemos!"]],"d":[["Good morning!","Good morning."],["Hi! How are you?","I'm good, thanks. And you?"],["See you later!","See you later!"]]},{"id":"1.2","m":"Saludos","t":"Nice to meet you","te":"Mucho gusto","goal":"Decir tu nombre, de dónde eres y dónde vives.","w":[["name","nombre"],["from","de (origen)"],["live","vivir"],["new","nuevo"],["wife","esposa"],["driver","chofer"],["Nice to meet you.","Mucho gusto."]],"r":[["Hi! My name is Carlos Garza.","¡Hola! Me llamo Carlos Garza."],["I'm from Monterrey, Mexico.","Soy de Monterrey, México."],["Now I live in San Antonio, Texas.","Ahora vivo en San Antonio, Texas."],["Texas is very big and very hot.","Texas es muy grande y muy caluroso."],["I'm new in the neighborhood.","Soy nuevo en el vecindario."],["My wife is Laura.","Mi esposa es Laura."],["She is from Monterrey too.","Ella también es de Monterrey."],["We live on Maple Street.","Vivimos en la calle Maple."],["I'm a delivery driver.","Soy repartidor."],["We have two kids, Sofi and Diego.","Tenemos dos hijos, Sofi y Diego."],["I like my new home.","Me gusta mi nueva casa."],["What's your name?","¿Cómo te llamas tú?"],["Nice to meet you!","¡Mucho gusto!"]],"q":[["Where is Carlos from?","¿De dónde es Carlos?",["Monterrey, Mexico","San Antonio, Texas","Maple Street"],0],["Where does he live now?","¿Dónde vive ahora?",["In San Antonio","In Monterrey","In Mexico City"],0],["What is his job?","¿Cuál es su trabajo?",["Delivery driver","Teacher","Doctor"],0]],"g":["To be con he, she y we","Con he (él) y she (ella) se usa is; con we (nosotros) y they (ellos) se usa are. Contracciones: he's, she's, we're. Para decir de dónde eres: I'm from + lugar.",[["She is from Monterrey.","Ella es de Monterrey."],["We're new here.","Somos nuevos aquí."],["Where are you from?","¿De dónde eres?"]]],"pr":["Une las palabras","En inglés las palabras se juntan al hablar. I'm from suena como una sola palabra: aim-from. No hagas pausa entre ellas.",["I'm from Mexico","my name is","nice to meet you"]],"adv":["Where are you from originally?","Así preguntan los nativos de dónde eres cuando ya vives en EE. UU. Originally significa originalmente.","Where are you from originally? I'm from Monterrey."],"p":[["What's your name?","¿Cómo te llamas?"],["My name is Carlos.","Me llamo Carlos."],["Nice to meet you.","Mucho gusto."],["Where are you from?","¿De dónde eres?"],["I'm from Mexico.","Soy de México."],["I live in Texas.","Vivo en Texas."]],"d":[["What's your name?","My name is"],["Where are you from?","I'm from Mexico."],["Nice to meet you!","Nice to meet you too."]],"mis":"Preséntate en voz alta en 3 frases: tu nombre, de dónde eres y dónde vives. Grábate en el laboratorio de entonación o díselo a Maya en Platicar."},{"id":"2.1","m":"Cuando no entiendes","t":"Sorry?","te":"¿Perdón?","goal":"Decir que no entiendes y pedir que te repitan.","w":[["sorry","perdón"],["understand","entender"],["repeat","repetir"],["again","otra vez"],["boss","jefe"],["fast","rápido"],["slowly","despacio"]],"r":[["It's Carlos's first day at work.","Es el primer día de trabajo de Carlos."],["His boss, Mike, talks very fast.","Su jefe, Mike, habla muy rápido."],["“Your route starts at nine,” says Mike.","“Tu ruta empieza a las nueve”, dice Mike."],["Carlos doesn't understand.","Carlos no entiende."],["He knows some English, but not much.","Sabe algo de inglés, pero no mucho."],["“Sorry? Can you repeat that, please?”","“¿Perdón? ¿Puede repetir eso, por favor?”"],["Mike smiles.","Mike sonríe."],["“Sure. Your route starts at nine.”","“Claro. Tu ruta empieza a las nueve.”"],["He says it again, slowly.","Lo dice otra vez, despacio."],["“Thank you!” says Carlos. “Now I understand.”","“¡Gracias!”, dice Carlos. “Ahora entiendo.”"],["Mike says, “No problem. Ask me anytime.”","Mike dice: “No hay problema. Pregúntame cuando quieras.”"]],"q":[["Who is Mike?","¿Quién es Mike?",["Carlos's boss","Carlos's neighbor","Carlos's son"],0],["Why doesn't Carlos understand?","¿Por qué no entiende Carlos?",["Mike talks very fast","Mike talks in Spanish","It's very noisy"],0],["What time does the route start?","¿A qué hora empieza la ruta?",["At nine","At eight","At ten"],0]],"g":["Can you + verbo para pedir algo","Para pedir un favor usa Can you + verbo + please? El verbo va en su forma simple, sin to.",[["Can you repeat that, please?","¿Puede repetir eso, por favor?"],["Can you help me?","¿Me puede ayudar?"],["Can you say it again?","¿Lo puede decir otra vez?"]]],"pr":["Can casi no suena","En preguntas, can se dice rápido y débil: Can you suena como kin-yu. En cambio can't se dice completo y fuerte.",["can you","can I","I can't"]],"adv":["Sorry, I didn't catch that.","Es la forma más natural de decir no te entendí. Catch significa atrapar: no atrapé lo que dijiste.","Sorry, I didn't catch that. Can you say it again?"],"p":[["Sorry?","¿Perdón?"],["I don't understand.","No entiendo."],["Can you repeat that, please?","¿Puede repetir eso, por favor?"],["Slowly, please.","Más despacio, por favor."],["Now I understand.","Ahora entiendo."],["Thank you!","¡Gracias!"]],"d":[["Your route starts at nine.","Sorry? Can you repeat that, please?"],["Do you understand now?","Now I understand."]]},{"id":"2.2","m":"Cuando no entiendes","t":"Slowly, please","te":"Más despacio, por favor","goal":"Deletrear tu apellido y hablar por teléfono.","w":[["spell","deletrear"],["last name","apellido"],["call","llamar"],["pharmacy","farmacia"],["medicine","medicina"],["ready","listo"],["help","ayudar"]],"r":[["Carlos calls the pharmacy.","Carlos llama a la farmacia."],["He has a cold, and he needs his medicine.","Tiene gripa y necesita su medicina."],["“Hello, Main Street Pharmacy. How can I help you?”","“Hola, Farmacia Main Street. ¿En qué le puedo ayudar?”"],["“Hi. Is my medicine ready?”","“Hola. ¿Ya está lista mi medicina?”"],["“What's your last name?”","“¿Cuál es su apellido?”"],["“Garza.”","“Garza.”"],["“Sorry, can you spell it, please?”","“Perdón, ¿lo puede deletrear, por favor?”"],["“Sure. G-A-R-Z-A.”","“Claro. G-A-R-Z-A.”"],["“Thank you, Mr. Garza. Yes, your medicine is ready.”","“Gracias, señor Garza. Sí, su medicina está lista.”"],["“You can pick it up today.”","“La puede recoger hoy.”"],["“Great! Thanks a lot.”","“¡Qué bien! Muchas gracias.”"],["Carlos drives to the pharmacy after work.","Carlos maneja a la farmacia después del trabajo."]],"q":[["Where does Carlos call?","¿A dónde llama Carlos?",["The pharmacy","The school","The bank"],0],["What does the woman ask?","¿Qué pregunta la mujer?",["His last name","His age","His address"],0],["Is the medicine ready?","¿Está lista la medicina?",["Yes, it is","No, it isn't","It's ready tomorrow"],0]],"g":["Instrucciones con please","Para dar una instrucción amable usa el verbo solo + please: Spell it, please. Para sonar todavía más amable, conviértelo en pregunta: Can you spell it?",[["Spell it, please.","Deletréelo, por favor."],["Wait a moment, please.","Espere un momento, por favor."],["Call me later, please.","Llámeme más tarde, por favor."]]],"pr":["Las letras que más confunden","En inglés la E suena i, la I suena ai, la A suena ei, la G suena yi y la J suena yei. Son las que más se confunden al deletrear.",["E","I","A","G","J"]],"adv":["Could you spell that for me?","Could you es más amable que Can you. Lo vas a oír en oficinas, bancos y clínicas.","Could you spell that for me? Sure, G-A-R-Z-A."],"p":[["Can you spell it, please?","¿Lo puede deletrear, por favor?"],["My last name is Garza.","Mi apellido es Garza."],["Is my medicine ready?","¿Ya está lista mi medicina?"],["Wait a moment, please.","Espere un momento, por favor."],["Thanks a lot.","Muchas gracias."],["How can I help you?","¿En qué le puedo ayudar?"]],"d":[["Hello, how can I help you?","Is my medicine ready?"],["What's your last name?","My last name is"],["Can you spell it, please?","Sure."]],"mis":"Deletrea en voz alta tu nombre y tu apellido en inglés, letra por letra. Pídele a alguien que te deletree el suyo."},{"id":"3.1","m":"En el café","t":"Can I get a coffee?","te":"¿Me da un café?","goal":"Pedir una bebida en un café.","w":[["coffee","café"],["large","grande"],["counter","mostrador"],["hot","caliente"],["iced","con hielo"],["milk","leche"],["Anything else?","¿Algo más?"]],"r":[["Carlos stops at a coffee shop before work.","Carlos se para en una cafetería antes del trabajo."],["He's tired, and he needs coffee.","Está cansado y necesita café."],["The menu says: coffee, two dollars; latte, four dollars.","El menú dice: café, dos dólares; latte, cuatro dólares."],["“Hi! What can I get you?” asks the barista.","“¡Hola! ¿Qué le sirvo?”, pregunta el barista."],["“Can I get a large coffee, please?”","“¿Me da un café grande, por favor?”"],["“Hot or iced?”","“¿Caliente o con hielo?”"],["“Hot, please. With milk.”","“Caliente, por favor. Con leche.”"],["“Sure. Anything else?”","“Claro. ¿Algo más?”"],["“No, thanks.”","“No, gracias.”"],["“Great. Your coffee is coming right up.”","“Perfecto. Su café sale enseguida.”"],["Carlos waits at the counter.","Carlos espera en el mostrador."]],"q":[["What does Carlos order?","¿Qué pide Carlos?",["A large coffee","A small latte","An iced tea"],0],["Is it hot or iced?","¿Es caliente o con hielo?",["Hot","Iced","Both"],0],["How much is a coffee?","¿Cuánto cuesta un café?",["Two dollars","Four dollars","Ten dollars"],0]],"g":["Can I get…? para pedir","En EE. UU. la forma más común de pedir es Can I get + lo que quieres + please? También puedes decir I'd like… (quisiera). Las dos son amables.",[["Can I get a coffee, please?","¿Me da un café, por favor?"],["I'd like a latte.","Quisiera un latte."],["Can I get it with milk?","¿Me lo da con leche?"]]],"pr":["Coffee y large","En coffee la fuerza va al principio: CO-ffee. En large, la r se hace con la lengua hacia atrás, sin tocar el paladar: no es la r de carro.",["coffee","large","milk","hot"]],"adv":["I'll have a large coffee.","I'll have (voy a querer) es otra forma muy natural de pedir, sobre todo en restaurantes.","What can I get you? I'll have a large coffee, please."],"p":[["Can I get a coffee, please?","¿Me da un café, por favor?"],["A large coffee.","Un café grande."],["Hot, please.","Caliente, por favor."],["With milk.","Con leche."],["Anything else?","¿Algo más?"],["No, thanks.","No, gracias."]],"d":[["Hi! What can I get you?","Can I get a coffee, please?"],["Hot or iced?","Hot, please."],["Anything else?","No, thanks."]]},{"id":"3.2","m":"En el café","t":"For here or to go?","te":"¿Para aquí o para llevar?","goal":"Decir si es para llevar y pagar.","w":[["for here","para aquí"],["to go","para llevar"],["card","tarjeta"],["in a hurry","con prisa"],["pay","pagar"],["receipt","recibo"],["tip","propina"]],"r":[["“For here or to go?” asks the barista.","“¿Para aquí o para llevar?”, pregunta el barista."],["“To go, please,” says Carlos.","“Para llevar, por favor”, dice Carlos."],["He's in a hurry.","Tiene prisa."],["“That's three fifty.”","“Son tres cincuenta.”"],["“Can I pay with card?”","“¿Puedo pagar con tarjeta?”"],["“Of course.”","“Claro que sí.”"],["Carlos puts his card in the machine.","Carlos mete su tarjeta en la máquina."],["The screen asks for a tip.","La pantalla pide propina."],["Carlos chooses fifteen percent.","Carlos escoge quince por ciento."],["“Do you want a receipt?”","“¿Quiere recibo?”"],["“No, I'm all set. Thanks!”","“No, así estoy bien. ¡Gracias!”"],["Carlos takes his coffee and walks to his truck.","Carlos toma su café y camina a su camioneta."],["It's hot and delicious.","Está caliente y delicioso."]],"q":[["Is the coffee for here or to go?","¿El café es para aquí o para llevar?",["To go","For here","He doesn't say"],0],["How much is it?","¿Cuánto es?",["Three fifty","Two dollars","Fifteen dollars"],0],["How does Carlos pay?","¿Cómo paga Carlos?",["With card","With cash","He doesn't pay"],0]],"g":["Preguntas con or","Cuando te dan dos opciones con or, contestas solo con la que quieres: For here or to go? To go. No hace falta decir yes o no.",[["Cash or card?","¿Efectivo o tarjeta?"],["Card, please.","Con tarjeta, por favor."],["Hot or iced?","¿Caliente o con hielo?"]]],"pr":["La melodía de las opciones","En una pregunta con dos opciones, la voz sube en la primera y baja en la última: for HERE sube, or to GO baja. Pruébalo en el laboratorio de entonación.",["For here or to go?","Cash or card?"]],"adv":["I'm all set.","Significa ya estoy bien, no necesito nada más. Sirve para decir no, gracias a un recibo, una bolsa o cualquier otra cosa, de forma amable.","Do you need a bag? No, I'm all set. Thanks!"],"p":[["For here or to go?","¿Para aquí o para llevar?"],["To go, please.","Para llevar, por favor."],["Can I pay with card?","¿Puedo pagar con tarjeta?"],["How much is it?","¿Cuánto es?"],["I'm all set.","Así estoy bien."],["Do you want a receipt?","¿Quiere recibo?"]],"d":[["For here or to go?","To go, please."],["That's three fifty.","Can I pay with card?"],["Do you want a receipt?","No, I'm all set. Thanks!"]],"mis":"La próxima vez que vayas por un café, pídelo en inglés de principio a fin. Si estás en México, practícalo con Maya en Platicar, situación Coffee shop."},{"id":"4.1","m":"Números y precios","t":"How much is it?","te":"¿Cuánto cuesta?","goal":"Entender y decir precios.","w":[["How much?","¿Cuánto?"],["dollar","dólar"],["each","cada uno"],["total","total"],["change","cambio"],["soda","refresco"],["sign","letrero"]],"r":[["On Friday, Carlos buys lunch at a taco truck.","El viernes, Carlos compra la comida en un camión de tacos."],["The sign says: tacos, three dollars each.","El letrero dice: tacos, tres dólares cada uno."],["Quesadillas are eight dollars.","Las quesadillas cuestan ocho dólares."],["“Hi! Four tacos, please.”","“¡Hola! Cuatro tacos, por favor.”"],["“That's twelve dollars.”","“Son doce dólares.”"],["“And a soda. How much is it?”","“Y un refresco. ¿Cuánto cuesta?”"],["“Two dollars. Your total is fourteen dollars.”","“Dos dólares. Su total es de catorce dólares.”"],["Carlos pays with a twenty.","Carlos paga con un billete de veinte."],["His change is six dollars.","Su cambio es de seis dólares."],["“Thank you! Have a nice day.”","“¡Gracias! Que tenga buen día.”"],["The tacos are delicious.","Los tacos están deliciosos."]],"q":[["How much is one taco?","¿Cuánto cuesta un taco?",["Three dollars","Two dollars","Eight dollars"],0],["How many tacos does Carlos buy?","¿Cuántos tacos compra Carlos?",["Four","Three","Twelve"],0],["What is the total?","¿Cuál es el total?",["Fourteen dollars","Twelve dollars","Twenty dollars"],0]],"g":["How much…? y el plural","How much is it? significa ¿cuánto cuesta? Para varias cosas: How much are they? El plural casi siempre lleva -s: one taco, two tacos; one dollar, five dollars.",[["How much is it?","¿Cuánto cuesta?"],["How much are the tacos?","¿Cuánto cuestan los tacos?"],["It's five dollars.","Cuesta cinco dólares."]]],"pr":["Thirteen contra thirty","Los números en -teen llevan la fuerza al final: thir-TEEN, four-TEEN. Los de -ty la llevan al principio: THIR-ty, FOR-ty. Si los confundes, pagas de más.",["thirteen","thirty","fourteen","forty","fifteen","fifty"]],"adv":["twenty bucks","En la calle, dollars se dice bucks. Twenty bucks son veinte dólares. Es informal, pero lo vas a oír todo el tiempo.","It's twenty bucks."],"p":[["How much is it?","¿Cuánto cuesta?"],["Four tacos, please.","Cuatro tacos, por favor."],["It's twelve dollars.","Son doce dólares."],["What's the total?","¿Cuánto es el total?"],["Here you go.","Aquí tiene."],["Keep the change.","Quédese con el cambio."]],"d":[["Hi! What can I get you?","Four tacos, please."],["That's twelve dollars.","Here you go."]]},{"id":"4.2","m":"Números y precios","t":"My number is…","te":"Mi número es…","goal":"Decir tu edad, tu teléfono y tu código postal.","w":[["How old?","¿Cuántos años?"],["years old","años (de edad)"],["phone number","número de teléfono"],["zip code","código postal"],["form","formulario"],["receptionist","recepcionista"],["seat","asiento"]],"r":[["Carlos is at the clinic with his son, Diego.","Carlos está en la clínica con su hijo, Diego."],["Diego has a fever.","Diego tiene fiebre."],["The receptionist has a form.","La recepcionista tiene un formulario."],["“How old is your son?”","“¿Cuántos años tiene su hijo?”"],["“He's five years old.”","“Tiene cinco años.”"],["“And what's your phone number?”","“¿Y cuál es su número de teléfono?”"],["“It's two one oh, five five five, four eight two six.”","“Es dos uno cero, cinco cinco cinco, cuatro ocho dos seis.”"],["“What's your zip code?”","“¿Cuál es su código postal?”"],["“Seven eight two oh one.”","“Siete ocho dos cero uno.”"],["“Thank you. Please take a seat.”","“Gracias. Tome asiento, por favor.”"],["The doctor calls them ten minutes later.","El doctor los llama diez minutos después."]],"q":[["Where is Carlos?","¿Dónde está Carlos?",["At the clinic","At work","At school"],0],["How old is Diego?","¿Cuántos años tiene Diego?",["Five","Two","Eight"],0],["What does the receptionist ask?","¿Qué pregunta la recepcionista?",["His phone number","His job","His car"],0]],"g":["La edad se dice con to be","En inglés la edad no se tiene, se es: I'm thirty (years old) significa tengo treinta años. Nunca digas I have thirty years.",[["How old are you?","¿Cuántos años tienes?"],["I'm thirty-two.","Tengo treinta y dos años."],["She's eight years old.","Ella tiene ocho años."]]],"pr":["Los teléfonos, dígito por dígito","Los números de teléfono se dicen uno por uno, en grupos de 3, 3 y 4, con una pausa entre grupos. El cero muchas veces se dice oh, como la letra O.",["two one oh","five five five","four eight two six"]],"adv":["I'm in my thirties.","Para no decir tu edad exacta: I'm in my twenties, thirties o forties significa tengo veintitantos, treinta y tantos o cuarenta y tantos.","How old are you? I'm in my thirties."],"p":[["How old are you?","¿Cuántos años tienes?"],["I'm thirty years old.","Tengo treinta años."],["What's your phone number?","¿Cuál es tu número de teléfono?"],["What's your zip code?","¿Cuál es tu código postal?"],["He's five years old.","Él tiene cinco años."],["Please take a seat.","Tome asiento, por favor."]],"d":[["How old are you?","I'm thirty years old."],["What's your phone number?","My phone number is"]],"mis":"Di en voz alta tu número de teléfono y tu código postal en inglés, en grupos y con pausas. Repítelo hasta que te salga sin pensar."},{"id":"5.1","m":"Mi familia","t":"This is my family","te":"Esta es mi familia","goal":"Presentar a tu familia.","w":[["family","familia"],["wife","esposa"],["dog","perro"],["son","hijo"],["daughter","hija"],["kids","hijos, niños"],["mom","mamá"]],"r":[["Carlos posts a photo online.","Carlos publica una foto en internet."],["“This is my family!”","“¡Esta es mi familia!”"],["“This is my wife, Laura. She's a nurse.”","“Ella es mi esposa, Laura. Es enfermera.”"],["“These are our kids, Sofi and Diego.”","“Ellos son nuestros hijos, Sofi y Diego.”"],["“Sofi is my daughter. She's eight.”","“Sofi es mi hija. Tiene ocho años.”"],["“Diego is my son. He's five.”","“Diego es mi hijo. Tiene cinco años.”"],["“And this is my mom. She lives in Monterrey.”","“Y ella es mi mamá. Vive en Monterrey.”"],["I call her every Sunday.","Le llamo todos los domingos."],["We also have a dog. His name is Rocky.","También tenemos un perro. Se llama Rocky."],["“I love my family!”","“¡Amo a mi familia!”"]],"q":[["Who is Laura?","¿Quién es Laura?",["Carlos's wife","Carlos's mom","Carlos's daughter"],0],["How old is Sofi?","¿Cuántos años tiene Sofi?",["Eight","Five","Thirty"],0],["Where does Carlos's mom live?","¿Dónde vive la mamá de Carlos?",["In Monterrey","In San Antonio","With Carlos"],0]],"g":["my, your, his, her, our","Los posesivos van antes de la persona o cosa y no cambian en plural: my son, my kids. His es de él; her es de ella; our es nuestro o nuestra.",[["This is my wife.","Ella es mi esposa."],["Her name is Sofi.","Su nombre es Sofi."],["Our kids are at school.","Nuestros hijos están en la escuela."]]],"pr":["La th de this y mother","Para la th de this, that y mother, pon la punta de la lengua entre los dientes y deja salir la voz. No es d ni t: suena entre las dos.",["this","that","mother","brother","the"]],"adv":["This is my better half.","Forma cariñosa y divertida de presentar a tu esposa o esposo: mi media naranja.","This is Laura, my better half."],"p":[["This is my family.","Esta es mi familia."],["This is my wife.","Ella es mi esposa."],["These are my kids.","Ellos son mis hijos."],["My son is five.","Mi hijo tiene cinco años."],["Her name is Sofi.","Se llama Sofi."],["I love my family.","Amo a mi familia."]],"d":[["Who is this?","This is my wife."],["How old is your son?","My son is five."]]},{"id":"5.2","m":"Mi familia","t":"Do you have kids?","te":"¿Tienes hijos?","goal":"Preguntar y contestar sobre la familia.","w":[["have","tener"],["brother","hermano"],["sister","hermana"],["coworker","compañero de trabajo"],["girl","niña"],["boy","niño"],["big","grande"]],"r":[["At lunch, Carlos talks with his coworker, Jessica.","En la comida, Carlos platica con su compañera de trabajo, Jessica."],["“Do you have kids, Carlos?”","“¿Tienes hijos, Carlos?”"],["“Yes, I have two. A girl and a boy. And you?”","“Sí, tengo dos. Una niña y un niño. ¿Y tú?”"],["“No, I don't. But I have a big family.”","“No. Pero tengo una familia grande.”"],["“I have three brothers and one sister.”","“Tengo tres hermanos y una hermana.”"],["“Wow! Do you have brothers or sisters?”","“¡Guau! ¿Tú tienes hermanos?”"],["“Yes, I have one brother. He lives in Chicago.”","“Sí, tengo un hermano. Vive en Chicago.”"],["“I miss him a lot.”","“Lo extraño mucho.”"]],"q":[["Does Carlos have kids?","¿Carlos tiene hijos?",["Yes, two","No","Yes, three"],0],["Does Jessica have kids?","¿Jessica tiene hijos?",["No, she doesn't","Yes, one","Yes, two"],0],["Where does Carlos's brother live?","¿Dónde vive el hermano de Carlos?",["In Chicago","In Monterrey","In San Antonio"],0]],"g":["have, has y Do you have…?","Tener es have: I have, you have, we have. Con he y she cambia a has: She has a brother. Para preguntar usa Do you have…? y contesta Yes, I do o No, I don't.",[["Do you have kids?","¿Tienes hijos?"],["Yes, I do.","Sí."],["She has three brothers.","Ella tiene tres hermanos."]]],"pr":["La a de have y family","En have, has y family la a es abierta, entre a y e, como si sonrieras un poco. Y la v final se hace con los dientes sobre el labio de abajo.",["have","has","family","Jessica"]],"adv":["my folks","En EE. UU., my folks significa mis papás o mi familia. Es informal y muy común.","I'm visiting my folks this weekend."],"p":[["Do you have kids?","¿Tienes hijos?"],["Yes, I have two.","Sí, tengo dos."],["No, I don't.","No."],["I have a brother.","Tengo un hermano."],["She has a big family.","Ella tiene una familia grande."],["He lives in Chicago.","Él vive en Chicago."]],"d":[["Do you have kids?","Yes, I have"],["Do you have brothers or sisters?","I have a brother."]],"mis":"Describe a tu familia en 4 frases: quiénes son, cuántos años tienen y dónde viven. Díselo a Maya en Platicar."},{"id":"6.1","m":"Mi día","t":"My routine","te":"Mi rutina","goal":"Contar tu rutina diaria.","w":[["wake up","despertarse"],["breakfast","desayuno"],["drive","manejar"],["deliver","entregar"],["lunch","comida"],["get home","llegar a casa"],["go to bed","acostarse"]],"r":[["I wake up at five every day.","Me despierto a las cinco todos los días."],["I take a shower and eat breakfast.","Me baño y desayuno."],["I drive to work at six.","Manejo al trabajo a las seis."],["I deliver packages all day.","Entrego paquetes todo el día."],["I listen to music in my van.","Escucho música en mi camioneta."],["I eat lunch at noon.","Como al mediodía."],["I get home at five.","Llego a casa a las cinco."],["We have dinner together at seven.","Cenamos juntos a las siete."],["I go to bed at ten.","Me acuesto a las diez."],["It's a long day!","¡Es un día largo!"],["But I like my job.","Pero me gusta mi trabajo."]],"q":[["What time does Carlos wake up?","¿A qué hora se despierta Carlos?",["At five","At six","At ten"],0],["What does he do all day?","¿Qué hace todo el día?",["He delivers packages","He teaches","He cooks"],0],["When do they have dinner?","¿A qué hora cenan?",["At seven","At five","At noon"],0]],"g":["Presente simple: I, you, we, they","Para rutinas usa el verbo en su forma simple: I work, we eat, they drive. Para negar: I don't work on Sundays.",[["I wake up at five.","Me despierto a las cinco."],["We have dinner at seven.","Cenamos a las siete."],["I don't work on Sundays.","No trabajo los domingos."]]],"pr":["Live contra leave","La i corta de live, it y sit es relajada y rápida. La ee larga de leave, eat y seat es tensa y larga. Si las cambias, cambias la palabra.",["live","leave","it","eat","sit","seat"]],"adv":["I'm a morning person.","Significa que te gusta levantarte temprano y rindes más en la mañana. Lo contrario es I'm a night owl, soy ave nocturna.","I wake up at five. I'm a morning person."],"p":[["I wake up at five.","Me despierto a las cinco."],["I drive to work.","Manejo al trabajo."],["I eat lunch at noon.","Como al mediodía."],["I get home at five.","Llego a casa a las cinco."],["I go to bed at ten.","Me acuesto a las diez."],["It's a long day!","¡Es un día largo!"]],"d":[["What time do you wake up?","I wake up at five."],["What time do you get home?","I get home at five."]]},{"id":"6.2","m":"Mi día","t":"My weekend","te":"Mi fin de semana","goal":"Hablar de la rutina de otra persona.","w":[["church","iglesia, misa"],["Saturday","sábado"],["Sunday","domingo"],["clean","limpiar"],["cook","cocinar"],["park","parque"],["movie","película"]],"r":[["Laura works at a hospital from Monday to Friday.","Laura trabaja en un hospital de lunes a viernes."],["On Saturdays, she sleeps late.","Los sábados, duerme hasta tarde."],["She cleans the house and listens to music.","Limpia la casa y escucha música."],["She calls her sister in Monterrey.","Le llama a su hermana en Monterrey."],["In the afternoon, she takes the kids to the park.","En la tarde, lleva a los niños al parque."],["On Sundays, the family goes to church.","Los domingos, la familia va a misa."],["Then Carlos cooks carne asada.","Luego Carlos hace carne asada."],["In the evening, they watch a movie.","En la noche, ven una película."],["Diego always falls asleep on the sofa.","Diego siempre se queda dormido en el sillón."]],"q":[["Where does Laura work?","¿Dónde trabaja Laura?",["At a hospital","At a school","At a store"],0],["What does she do on Saturdays?","¿Qué hace los sábados?",["She cleans the house","She works","She goes to church"],0],["Who cooks on Sundays?","¿Quién cocina los domingos?",["Carlos","Laura","Sofi"],0]],"g":["La -s de he, she, it","Con he, she o it, el verbo en presente lleva -s: she works, he cooks. Es el error más común de los hispanohablantes: no olvides la -s.",[["She works at a hospital.","Ella trabaja en un hospital."],["He cooks on Sundays.","Él cocina los domingos."],["She doesn't work on weekends.","Ella no trabaja los fines de semana."]]],"pr":["Los tres sonidos de la -s","La -s final suena s en works y cooks, suena z en cleans y plays, y suena iz en watches y washes.",["works","cooks","cleans","plays","watches"]],"adv":["I take it easy.","Significa me relajo, me lo tomo con calma. Perfecto para hablar del fin de semana.","On Sundays I just take it easy."],"p":[["She works from Monday to Friday.","Ella trabaja de lunes a viernes."],["On Saturdays, she sleeps late.","Los sábados, duerme hasta tarde."],["He cooks on Sundays.","Él cocina los domingos."],["We go to the park.","Vamos al parque."],["They watch a movie.","Ven una película."],["I take it easy.","Me relajo."]],"d":[["What do you do on weekends?","We go to the park."],["Who cooks on Sundays?","He cooks on Sundays."]],"mis":"Cuenta tu rutina y la de alguien de tu casa en 5 frases. Cuida la -s: she works, he drives."},{"id":"7.1","m":"La hora y los días","t":"What time is it?","te":"¿Qué hora es?","goal":"Decir y preguntar la hora.","w":[["What time is it?","¿Qué hora es?"],["o'clock","en punto"],["bus stop","parada del camión"],["on time","a tiempo"],["late","tarde"],["early","temprano"],["bus","camión, autobús"]],"r":[["It's seven o'clock in the morning.","Son las siete en punto de la mañana."],["Sofi is in the kitchen with her mom.","Sofi está en la cocina con su mamá."],["“Mom, what time is it?”","“Mamá, ¿qué hora es?”"],["“It's seven fifteen.”","“Son las siete y cuarto.”"],["“Oh no! My bus is at seven thirty!”","“¡Ay no! ¡Mi camión pasa a las siete y media!”"],["“Don't worry. You have fifteen minutes.”","“No te preocupes. Tienes quince minutos.”"],["Sofi eats her breakfast fast.","Sofi desayuna rápido."],["At seven twenty-five, she runs to the bus stop.","A las siete veinticinco, corre a la parada."],["She isn't late. She's early!","No llega tarde. ¡Llega temprano!"],["Laura smiles and drinks her coffee.","Laura sonríe y se toma su café."],["Today, everyone is on time.","Hoy, todos llegan a tiempo."]],"q":[["What time is Sofi's bus?","¿A qué hora pasa el camión de Sofi?",["Seven thirty","Seven fifteen","Eight o'clock"],0],["How many minutes does she have?","¿Cuántos minutos tiene?",["Fifteen","Five","Thirty"],0],["Is Sofi late?","¿Llega tarde Sofi?",["No, she's early","Yes, she's late","She doesn't go"],0]],"g":["Decir la hora y at","Para la hora usa It's + hora: It's seven fifteen. Lo más fácil es decir la hora y luego los minutos. Para decir a qué hora pasa algo usa at: at seven, at noon.",[["It's seven o'clock.","Son las siete en punto."],["It's eight thirty.","Son las ocho y media."],["The bus is at seven thirty.","El camión pasa a las siete y media."]]],"pr":["Fifteen y fifty otra vez","En la hora se confunde mucho: seven fifTEEN son las 7:15 y seven FIFty son las 7:50. La fuerza al final es -teen; al principio es -ty.",["seven fifteen","seven fifty","eight thirteen","eight thirty"]],"adv":["I'm running late.","Significa voy tarde o se me hizo tarde. Muy útil para mandar un mensaje rápido.","Sorry, I'm running late. I'll be there in ten minutes."],"p":[["What time is it?","¿Qué hora es?"],["It's seven fifteen.","Son las siete y cuarto."],["It's eight o'clock.","Son las ocho en punto."],["My bus is at seven thirty.","Mi camión pasa a las siete y media."],["Don't worry.","No te preocupes."],["I'm running late.","Voy tarde."]],"d":[["What time is it?","It's seven fifteen."],["What time is your bus?","My bus is at seven thirty."]]},{"id":"7.2","m":"La hora y los días","t":"Making an appointment","te":"Hacer una cita","goal":"Hacer una cita con día, fecha y hora.","w":[["appointment","cita"],["dentist","dentista"],["calendar","calendario"],["Monday","lunes"],["Tuesday","martes"],["morning","mañana"],["afternoon","tarde"]],"r":[["Carlos calls the dentist.","Carlos llama al dentista."],["He has a toothache.","Le duele una muela."],["“Hi, I'd like to make an appointment.”","“Hola, quisiera hacer una cita.”"],["“Sure. Is Monday, March third, OK?”","“Claro. ¿Le queda bien el lunes 3 de marzo?”"],["“Sorry, I work on Mondays.”","“Perdón, trabajo los lunes.”"],["“How about Tuesday, March fourth, at ten in the morning?”","“¿Qué tal el martes 4 de marzo a las diez de la mañana?”"],["“Do you have anything in the afternoon?”","“¿Tiene algo en la tarde?”"],["“Yes, at four thirty.”","“Sí, a las cuatro y media.”"],["“Perfect. Tuesday at four thirty.”","“Perfecto. El martes a las cuatro y media.”"],["“Great. See you then, Mr. Garza.”","“Muy bien. Nos vemos entonces, señor Garza.”"],["Carlos writes the appointment on his calendar.","Carlos anota la cita en su calendario."]],"q":[["Why can't Carlos go on Monday?","¿Por qué no puede ir Carlos el lunes?",["He works on Mondays","He's sick","He's on vacation"],0],["What day is the appointment?","¿Qué día es la cita?",["Tuesday","Monday","Friday"],0],["What time is it?","¿A qué hora es?",["Four thirty","Ten o'clock","Three o'clock"],0]],"g":["at, on, in para el tiempo","At para la hora: at four. On para días y fechas: on Tuesday, on March fourth. In para partes del día, meses y años: in the morning, in March. Excepción: at night.",[["at four thirty","a las cuatro y media"],["on Tuesday","el martes"],["in the afternoon","en la tarde"]]],"pr":["first, second, third","Las fechas se dicen con números ordinales: first, second, third y luego con -th: fourth, fifth. La th final es suave, con la lengua entre los dientes.",["first","second","third","fourth","fifth"]],"adv":["Does Tuesday work for you?","Así se pregunta si un día le queda bien a alguien. Work aquí significa funcionar, no trabajar.","Does Tuesday work for you? Yes, Tuesday works."],"p":[["I'd like to make an appointment.","Quisiera hacer una cita."],["I work on Mondays.","Trabajo los lunes."],["How about Tuesday?","¿Qué tal el martes?"],["In the afternoon, please.","En la tarde, por favor."],["See you then.","Nos vemos entonces."],["Does Tuesday work for you?","¿Te queda bien el martes?"]],"d":[["Hi, how can I help you?","I'd like to make an appointment."],["Is Monday OK?","Sorry, I work on Mondays."],["How about Tuesday at four?","Perfect. See you then."]],"mis":"Haz una cita en voz alta: di el día, la fecha y la hora con at, on e in. Por ejemplo: on Friday, March seventh, at nine in the morning."},{"id":"8.1","m":"La comida","t":"I'm hungry","te":"Tengo hambre","goal":"Decir qué te gusta comer y qué no.","w":[["hungry","con hambre"],["like","gustar"],["chicken","pollo"],["vegetables","verduras"],["rice","arroz"],["spicy","picante"],["delicious","delicioso"]],"r":[["It's six thirty. Diego comes into the kitchen.","Son las seis y media. Diego entra a la cocina."],["“Mom, I'm hungry!”","“¡Mamá, tengo hambre!”"],["“Dinner is almost ready,” says Laura.","“La cena ya casi está”, dice Laura."],["“What is it?”","“¿Qué es?”"],["“Chicken, rice and vegetables.”","“Pollo, arroz y verduras.”"],["“I like chicken, but I don't like vegetables.”","“Me gusta el pollo, pero no me gustan las verduras.”"],["Carlos laughs. “Vegetables are good for you.”","Carlos se ríe. “Las verduras te hacen bien.”"],["Carlos likes spicy food. He puts salsa on everything.","A Carlos le gusta la comida picante. Le pone salsa a todo."],["“Mmm, this is delicious!”","“¡Mmm, esto está delicioso!”"],["Diego eats all his chicken.","Diego se come todo su pollo."],["He eats some vegetables too.","También se come unas verduras."]],"q":[["Who is hungry?","¿Quién tiene hambre?",["Diego","Laura","Sofi"],0],["What doesn't Diego like?","¿Qué no le gusta a Diego?",["Vegetables","Chicken","Rice"],0],["What does Carlos like?","¿Qué le gusta a Carlos?",["Spicy food","Sweet food","Cold food"],0]],"g":["I like y I don't like","En inglés no se dice me gusta: la persona va primero y luego like. I like chicken. Para negar: I don't like. Con he y she: he likes, she doesn't like.",[["I like chicken.","Me gusta el pollo."],["I don't like vegetables.","No me gustan las verduras."],["He likes spicy food.","A él le gusta la comida picante."]]],"pr":["La u de hungry y lunch","La u de hungry, lunch, but y love no es u: es una a corta y relajada, como cuando dices ah sin abrir mucho la boca.",["hungry","lunch","but","love","much"]],"adv":["I'm starving!","Significa me muero de hambre. Los nativos lo usan muchísimo en lugar de I'm very hungry.","What's for dinner? I'm starving!"],"p":[["I'm hungry.","Tengo hambre."],["What's for dinner?","¿Qué hay de cenar?"],["I like chicken.","Me gusta el pollo."],["I don't like vegetables.","No me gustan las verduras."],["This is delicious!","¡Esto está delicioso!"],["I'm starving!","¡Me muero de hambre!"]],"d":[["Are you hungry?","Yes, I'm hungry."],["Do you like spicy food?","I like spicy food."]]},{"id":"8.2","m":"La comida","t":"At the restaurant","te":"En el restaurante","goal":"Pedir en un restaurante y pedir la cuenta.","w":[["table","mesa"],["menu","menú"],["order","pedir, ordenar"],["water","agua"],["check","cuenta"],["server","mesero"],["box","caja para llevar"]],"r":[["On Saturday, the family goes to a restaurant.","El sábado, la familia va a un restaurante."],["“Hi! A table for four, please.”","“¡Hola! Una mesa para cuatro, por favor.”"],["The server brings the menus.","El mesero trae los menús."],["“Are you ready to order?”","“¿Están listos para ordenar?”"],["“Yes. I'd like the burger, please.”","“Sí. Quisiera la hamburguesa, por favor.”"],["“And I'd like the salad,” says Laura.","“Y yo quisiera la ensalada”, dice Laura."],["“Can we have some water too?”","“¿Nos trae agua también?”"],["After dinner, Carlos asks for the check.","Después de cenar, Carlos pide la cuenta."],["Diego has half a burger left.","A Diego le sobra media hamburguesa."],["“Can I get a box, please?”","“¿Me da una caja para llevar, por favor?”"]],"q":[["How many people are at the table?","¿Cuántas personas hay en la mesa?",["Four","Two","Three"],0],["What does Laura order?","¿Qué pide Laura?",["The salad","The burger","The chicken"],0],["Why does Carlos ask for a box?","¿Por qué pide Carlos una caja?",["Diego has food left","They are late","It's for the dog"],0]],"g":["I'd like y some","I'd like es I would like: quisiera. Es más amable que I want. Some significa algo de o unos: some water, some fries. En preguntas para ofrecer también se usa some: Would you like some coffee?",[["I'd like the burger.","Quisiera la hamburguesa."],["Can we have some water?","¿Nos trae agua?"],["Would you like some dessert?","¿Gustan postre?"]]],"pr":["Would you suena wudyu","Would you se une en una sola palabra: wu-yu, casi wudja. La l de would no suena. Lo mismo pasa con could you y can I.",["would you like","could you","I'd like"]],"adv":["Can I get a box?","En EE. UU. es normalísimo pedir una caja para llevarte lo que sobró. También vas a oír Can I get a to-go box?","Can I get a box, please? And the check."],"p":[["A table for four, please.","Una mesa para cuatro, por favor."],["I'd like the burger, please.","Quisiera la hamburguesa, por favor."],["Can we have some water?","¿Nos trae agua?"],["Can I get the check, please?","¿Me trae la cuenta, por favor?"],["Can I get a box?","¿Me da una caja para llevar?"],["Are you ready to order?","¿Están listos para ordenar?"]],"d":[["Are you ready to order?","I'd like the burger, please."],["Anything to drink?","Can we have some water?"],["Anything else?","Can I get the check, please?"]],"mis":"Pide una comida completa en voz alta: la mesa, el plato, la bebida y la cuenta. Practícalo con Maya en Platicar, situación Restaurant."},{"id":"9.1","m":"Direcciones","t":"Where is the bathroom?","te":"¿Dónde está el baño?","goal":"Preguntar dónde está algo dentro de un lugar.","w":[["Excuse me","disculpe"],["bathroom","baño"],["store","tienda"],["aisle","pasillo"],["next to","junto a"],["in the back","al fondo"],["there is","hay"]],"r":[["Carlos is at a big store.","Carlos está en una tienda grande."],["He needs batteries.","Necesita pilas."],["“Excuse me, where are the batteries?”","“Disculpe, ¿dónde están las pilas?”"],["“They're in aisle seven, next to the phones.”","“Están en el pasillo siete, junto a los teléfonos.”"],["“Thank you. Oh, and is there a bathroom here?”","“Gracias. Ah, ¿y hay un baño aquí?”"],["“Yes, there is. It's in the back of the store.”","“Sí, hay uno. Está al fondo de la tienda.”"],["“Is there a coffee shop too?”","“¿Hay una cafetería también?”"],["“No, there isn't. But there's one across the street.”","“No, no hay. Pero hay una enfrente.”"],["Carlos pays and buys a coffee across the street.","Carlos paga y se compra un café enfrente."]],"q":[["What does Carlos need?","¿Qué necesita Carlos?",["Batteries","Phones","Coffee"],0],["Where are the batteries?","¿Dónde están las pilas?",["In aisle seven","In the back","Across the street"],0],["Is there a coffee shop in the store?","¿Hay una cafetería en la tienda?",["No, there isn't","Yes, there is","Yes, in aisle seven"],0]],"g":["Where is…? y there is, there are","Where is…? pregunta dónde está algo: Where is the bathroom? There is significa hay (una cosa) y there are significa hay (varias). Para preguntar: Is there…? Are there…?",[["Where is the bathroom?","¿Dónde está el baño?"],["There is a bathroom in the back.","Hay un baño al fondo."],["Are there any restaurants here?","¿Hay restaurantes aquí?"]]],"pr":["Sin e antes de st y sk","En español decimos estore o eschool, pero en inglés no hay e al principio. Store, street, school, Spanish empiezan directo con s, como un siseo.",["store","street","school","Spanish","excuse me"]],"adv":["You can't miss it.","Significa no tiene pierde. Lo dicen al final de unas indicaciones fáciles.","It's right next to the bank. You can't miss it."],"p":[["Excuse me.","Disculpe."],["Where is the bathroom?","¿Dónde está el baño?"],["Is there a bathroom here?","¿Hay un baño aquí?"],["It's in the back.","Está al fondo."],["They're in aisle seven.","Están en el pasillo siete."],["It's next to the phones.","Está junto a los teléfonos."]],"d":[["Can I help you?","Excuse me, where is the bathroom?"],["Is there a bathroom here?","It's in the back."]]},{"id":"9.2","m":"Direcciones","t":"In the city","te":"En la ciudad","goal":"Pedir y dar indicaciones en la calle.","w":[["turn left","dar vuelta a la izquierda"],["light","semáforo"],["go straight","seguir derecho"],["block","cuadra"],["far","lejos"],["across from","enfrente de"],["post office","oficina de correos"]],"r":[["Carlos has a package for a new address.","Carlos tiene un paquete para una dirección nueva."],["He stops and asks a man.","Se para y le pregunta a un señor."],["“Excuse me, how do I get to Oak Street?”","“Disculpe, ¿cómo llego a la calle Oak?”"],["“Go straight for two blocks.”","“Siga derecho dos cuadras.”"],["“Then turn left at the light.”","“Luego dé vuelta a la izquierda en el semáforo.”"],["“Oak Street is on the right, across from the post office.”","“La calle Oak está a la derecha, enfrente de la oficina de correos.”"],["“Is it far?”","“¿Está lejos?”"],["“No, it's close. About five minutes.”","“No, está cerca. Como a cinco minutos.”"],["“Thanks so much!”","“¡Muchas gracias!”"],["Five minutes later, Carlos delivers the package.","Cinco minutos después, Carlos entrega el paquete."]],"q":[["What is Carlos looking for?","¿Qué busca Carlos?",["Oak Street","The post office","A gas station"],0],["Where does he turn left?","¿Dónde da vuelta a la izquierda?",["At the light","At the corner","At the post office"],0],["Is it far?","¿Está lejos?",["No, it's close","Yes, it's very far","It's one hour away"],0]],"g":["Indicaciones con verbos de orden","Para dar indicaciones usa el verbo solo: go, turn, stop. Go straight, turn left, stop at the corner. Para preguntar: How do I get to…? significa ¿cómo llego a…?",[["Go straight for two blocks.","Siga derecho dos cuadras."],["Turn left at the light.","Dé vuelta a la izquierda en el semáforo."],["How do I get to Oak Street?","¿Cómo llego a la calle Oak?"]]],"pr":["La r de right y turn","La r inglesa no toca el paladar: la lengua se va hacia atrás y los labios se redondean un poco. En turn, la vocal y la r se funden en un solo sonido.",["right","turn","straight","corner","street"]],"adv":["It's right around the corner.","Significa está a la vuelta, muy cerca. Right aquí no es derecha: es justo.","The post office? It's right around the corner."],"p":[["How do I get to Oak Street?","¿Cómo llego a la calle Oak?"],["Go straight.","Siga derecho."],["Turn left.","Dé vuelta a la izquierda."],["Turn right at the light.","Dé vuelta a la derecha en el semáforo."],["Is it far?","¿Está lejos?"],["It's across from the post office.","Está enfrente de la oficina de correos."]],"d":[["Can I help you?","How do I get to Oak Street?"],["Go straight and turn left.","Is it far?"],["No, it's close.","Thanks so much!"]],"mis":"Explica en voz alta cómo llegar a tu casa desde la tienda más cercana, con go straight, turn left y turn right."},{"id":"10.1","m":"De compras","t":"At the clothing store","te":"En la tienda de ropa","goal":"Pedir una prenda, una talla y un color.","w":[["shirt","camisa"],["shoes","zapatos"],["size","talla"],["try on","probarse"],["fitting room","probador"],["on sale","en oferta"],["wedding","boda"]],"r":[["Carlos needs a new shirt for a wedding.","Carlos necesita una camisa nueva para una boda."],["“Can I help you find something?”","“¿Le ayudo a encontrar algo?”"],["“Yes, I'm looking for a white shirt.”","“Sí, busco una camisa blanca.”"],["“What size are you?”","“¿Qué talla es usted?”"],["“Medium.”","“Mediana.”"],["“How about this one? It's thirty dollars.”","“¿Qué tal esta? Cuesta treinta dólares.”"],["“Nice! And those shoes?”","“¡Bonita! ¿Y esos zapatos?”"],["“Those are on sale. Twenty-five dollars.”","“Esos están en oferta. Veinticinco dólares.”"],["“Can I try them on?”","“¿Me los puedo probar?”"],["“Sure. The fitting room is over there.”","“Claro. El probador está por allá.”"],["Carlos buys the shirt and the shoes.","Carlos compra la camisa y los zapatos."]],"q":[["Why does Carlos need a shirt?","¿Para qué necesita Carlos una camisa?",["For a wedding","For work","For school"],0],["What size is he?","¿Qué talla es?",["Medium","Small","Large"],0],["How much are the shoes?","¿Cuánto cuestan los zapatos?",["Twenty-five dollars","Thirty dollars","Fifteen dollars"],0]],"g":["this, that, these, those","This es esto o este (cerca) y that es eso o ese (lejos). En plural: these (estos, cerca) y those (esos, lejos). This one significa este o esta.",[["How about this one?","¿Qué tal este?"],["I like that shirt.","Me gusta esa camisa."],["Those shoes are cheap.","Esos zapatos están baratos."]]],"pr":["sh contra ch","La sh de shirt y shoes es un sonido largo y suave, como cuando pides silencio. La ch de cheap y change es corta, como en chile. Si cambias una por otra, cambias la palabra.",["shirt","shoes","cheap","change","ship","chip"]],"adv":["Does it come in blue?","Así se pregunta si hay otro color. Come in aquí significa venir en o haber en.","I like this shirt. Does it come in blue?"],"p":[["I'm looking for a white shirt.","Busco una camisa blanca."],["What size are you?","¿Qué talla es?"],["I'm a medium.","Soy talla mediana."],["Can I try it on?","¿Me la puedo probar?"],["Where is the fitting room?","¿Dónde está el probador?"],["Does it come in blue?","¿La tiene en azul?"]],"d":[["Can I help you?","I'm looking for a white shirt."],["What size are you?","I'm a medium."],["How about this one?","Can I try it on?"]]},{"id":"10.2","m":"De compras","t":"Returning something","te":"Devolver algo","goal":"Devolver o cambiar algo en una tienda.","w":[["return","devolver"],["exchange","cambiar"],["bigger","más grande"],["too small","muy chico"],["receipt","recibo"],["refund","reembolso"],["customer service","servicio al cliente"]],"r":[["Carlos goes back to the store.","Carlos regresa a la tienda."],["He has the new shoes in a bag.","Trae los zapatos nuevos en una bolsa."],["He goes to customer service.","Va a servicio al cliente."],["“Hi. I'd like to return these shoes.”","“Hola. Quisiera devolver estos zapatos.”"],["“What's the problem?”","“¿Cuál es el problema?”"],["“They're too small.”","“Me quedan muy chicos.”"],["“Do you have the receipt?”","“¿Trae el recibo?”"],["“Yes, here it is.”","“Sí, aquí está.”"],["“Do you want a refund or an exchange?”","“¿Quiere su dinero de vuelta o un cambio?”"],["“An exchange, please. A bigger size.”","“Un cambio, por favor. Una talla más grande.”"],["“No problem.”","“No hay problema.”"],["Carlos tries on the new shoes. They're perfect!","Carlos se prueba los zapatos nuevos. ¡Le quedan perfectos!"]],"q":[["What does Carlos want to return?","¿Qué quiere devolver Carlos?",["The shoes","The shirt","The receipt"],0],["What's the problem?","¿Cuál es el problema?",["They're too small","They're too big","They're broken"],0],["Does he want a refund?","¿Quiere su dinero de vuelta?",["No, an exchange","Yes, a refund","He doesn't know"],0]],"g":["too + adjetivo","Too delante de un adjetivo significa demasiado, y siempre indica un problema: too small, too expensive. Very solo significa muy, sin problema: very nice.",[["They're too small.","Me quedan muy chicos."],["It's too expensive.","Está demasiado caro."],["It's very nice.","Está muy bonito."]]],"pr":["Too, two y to","Too (demasiado), two (dos) y to (a) se escriben distinto pero too y two suenan igual: una u larga. To casi siempre se reduce a una t con vocal débil: I want to go suena wan-tuh-go.",["too small","two shoes","I'd like to return"]],"adv":["They're a little snug.","Snug significa justo o apretado. Es una forma suave y natural de decir que algo te queda chico.","These shoes are a little snug. Do you have a bigger size?"],"p":[["I'd like to return this.","Quisiera devolver esto."],["They're too small.","Me quedan muy chicos."],["Here's the receipt.","Aquí está el recibo."],["Can I exchange it?","¿Lo puedo cambiar?"],["Do you have a bigger size?","¿Tiene una talla más grande?"],["I'd like a refund.","Quisiera mi dinero de vuelta."]],"d":[["Hi, how can I help you?","I'd like to return these shoes."],["What's the problem?","They're too small."],["Do you have the receipt?","Here's the receipt."]],"mis":"Imagina que compraste algo que te queda mal. Explica en voz alta qué es, cuál es el problema con too y qué quieres: refund o exchange."},{"id":"11.1","m":"El trabajo","t":"What do you do?","te":"¿A qué te dedicas?","goal":"Decir a qué te dedicas y preguntar a otros.","w":[["fix","arreglar"],["company","compañía"],["nurse","enfermera"],["mechanic","mecánico"],["party","fiesta"],["shift","turno"],["van","camioneta de reparto"]],"r":[["At a party, Carlos meets Ryan.","En una fiesta, Carlos conoce a Ryan."],["“So, what do you do, Carlos?”","“¿Y a qué te dedicas, Carlos?”"],["“I'm a delivery driver. I drive a van for a big company.”","“Soy repartidor. Manejo una camioneta para una compañía grande.”"],["“Do you like it?”","“¿Te gusta?”"],["“Yes, I do. I like driving. What about you?”","“Sí. Me gusta manejar. ¿Y tú?”"],["“I'm a mechanic. I fix cars and trucks.”","“Soy mecánico. Arreglo carros y camiones.”"],["“And what does your wife do?”","“¿Y a qué se dedica tu esposa?”"],["“She's a nurse. She works the night shift at a hospital.”","“Es enfermera. Trabaja en el turno de noche en un hospital.”"]],"q":[["What does Carlos drive?","¿Qué maneja Carlos?",["A van","A bus","A taxi"],0],["What does Ryan do?","¿A qué se dedica Ryan?",["He's a mechanic","He's a nurse","He's a driver"],0],["When does Laura work?","¿Cuándo trabaja Laura?",["At night","In the morning","On weekends"],0]],"g":["Preguntas con do y does","Para preguntar en presente se usa do o does antes de la persona. Do con I, you, we, they; does con he, she, it. Con does, el verbo pierde la -s: What does she do?",[["What do you do?","¿A qué te dedicas?"],["What does your wife do?","¿A qué se dedica tu esposa?"],["Does he like his job?","¿Le gusta su trabajo?"]]],"pr":["v contra b","En inglés la v y la b son sonidos distintos. La v se hace con los dientes de arriba sobre el labio de abajo y vibra; la b se hace con los dos labios. Van es camioneta; ban es prohibir.",["van","very","drive","Vegas","bus","job"]],"adv":["I work the night shift.","Significa trabajo en el turno de noche. También vas a oír the day shift y the graveyard shift, que es el turno de la madrugada.","She's a nurse. She works the night shift."],"p":[["What do you do?","¿A qué te dedicas?"],["I'm a delivery driver.","Soy repartidor."],["I drive a van.","Manejo una camioneta."],["Do you like your job?","¿Te gusta tu trabajo?"],["Yes, I do.","Sí, me gusta."],["What does your wife do?","¿A qué se dedica tu esposa?"]],"d":[["So, what do you do?","I'm a delivery driver."],["Do you like your job?","Yes, I do."]]},{"id":"11.2","m":"El trabajo","t":"My work schedule","te":"Mi horario de trabajo","goal":"Hablar de qué tan seguido haces las cosas.","w":[["always","siempre"],["usually","normalmente"],["sometimes","a veces"],["never","nunca"],["day off","día de descanso"],["overtime","tiempo extra"],["schedule","horario"]],"r":[["Carlos's schedule is busy.","El horario de Carlos es pesado."],["He always starts work at six.","Siempre empieza a trabajar a las seis."],["He usually delivers about one hundred packages a day.","Normalmente entrega como cien paquetes al día."],["He sometimes works overtime on Fridays.","A veces trabaja tiempo extra los viernes."],["He never works on Sundays.","Nunca trabaja los domingos."],["Sunday is his day off.","El domingo es su día de descanso."],["On Sundays, he plays soccer and takes it easy.","Los domingos juega futbol y se relaja."],["Laura's schedule is different.","El horario de Laura es diferente."],["She works at night, from Monday to Friday.","Trabaja de noche, de lunes a viernes."],["She sleeps in the morning.","Duerme en la mañana."],["They're tired, but they're happy.","Están cansados, pero contentos."]],"q":[["When does Carlos start work?","¿A qué hora empieza Carlos a trabajar?",["At six","At five","At eight"],0],["When does he sometimes work overtime?","¿Cuándo trabaja a veces tiempo extra?",["On Fridays","On Sundays","Every day"],0],["What is his day off?","¿Cuál es su día de descanso?",["Sunday","Saturday","Monday"],0]],"g":["always, usually, sometimes, never","Estas palabras dicen qué tan seguido haces algo. Van antes del verbo: I always start at six. Pero van después de to be: I'm always tired.",[["I always start at six.","Siempre empiezo a las seis."],["She never works on Sundays.","Ella nunca trabaja los domingos."],["I'm usually tired on Fridays.","Normalmente estoy cansado los viernes."]]],"pr":["Usually tiene un sonido especial","Usually se dice yu-zhu-a-li. El sonido zh es como una sh que vibra, parecido a la ll argentina. Suena igual en measure y television.",["usually","measure","television","always"]],"adv":["I'm off on Sundays.","I'm off significa estoy de descanso, no trabajo. Es más natural que decir Sunday is my day off.","Do you work tomorrow? No, I'm off on Sundays."],"p":[["I always start at six.","Siempre empiezo a las seis."],["I usually work five days a week.","Normalmente trabajo cinco días por semana."],["I sometimes work overtime.","A veces trabajo tiempo extra."],["I never work on Sundays.","Nunca trabajo los domingos."],["Sunday is my day off.","El domingo es mi día de descanso."],["I'm off on Sundays.","Descanso los domingos."]],"d":[["What time do you start work?","I always start at six."],["Do you work on Sundays?","I never work on Sundays."]],"mis":"Describe tu trabajo en voz alta: qué haces, tu horario y qué tan seguido haces cada cosa, con always, usually, sometimes y never. Cuéntaselo a Maya en Platicar."},{"id":"12.1","m":"Lo que me gusta","t":"I like music","te":"Me gusta la música","goal":"Hablar de tus gustos y pasatiempos.","w":[["music","música"],["soccer","futbol"],["play","jugar, tocar"],["love","encantar"],["listens to","escucha"],["free time","tiempo libre"],["favorite","favorito"]],"r":[["In his free time, Carlos likes listening to music.","En su tiempo libre, a Carlos le gusta escuchar música."],["He listens to music in his van every day.","Escucha música en su camioneta todos los días."],["His favorite music is norteño and classic rock.","Su música favorita es el norteño y el rock clásico."],["He also loves soccer.","También le encanta el futbol."],["On Sundays, he plays soccer with his friends at the park.","Los domingos juega futbol con sus amigos en el parque."],["Laura likes reading and cooking.","A Laura le gusta leer y cocinar."],["Sofi loves drawing.","A Sofi le encanta dibujar."],["Diego likes playing video games, but he doesn't like reading.","A Diego le gusta jugar videojuegos, pero no le gusta leer."],["What about you? What do you like doing?","¿Y tú? ¿Qué te gusta hacer?"]],"q":[["What does Carlos listen to in his van?","¿Qué escucha Carlos en su camioneta?",["Music","The news","Podcasts"],0],["When does he play soccer?","¿Cuándo juega futbol?",["On Sundays","On Fridays","Every day"],0],["What does Sofi love?","¿Qué le encanta a Sofi?",["Drawing","Cooking","Video games"],0]],"g":["like + verbo con -ing","Para decir que te gusta hacer algo, el verbo va con -ing: I like listening, she loves drawing. Play es para deportes y juegos: play soccer. También es para instrumentos: play the guitar.",[["I like listening to music.","Me gusta escuchar música."],["She loves cooking.","A ella le encanta cocinar."],["He plays soccer on Sundays.","Él juega futbol los domingos."]]],"pr":["La -ing termina suave","La -ing final no lleva g fuerte: es una n que se hace atrás, en la garganta, como en la palabra tengo sin la o. Listening, playing, cooking.",["listening","playing","cooking","reading","drawing"]],"adv":["I'm really into soccer.","Be into something significa ser muy aficionado a algo. Es la forma natural de decir que algo te encanta.","What are you into? I'm really into soccer."],"p":[["I like listening to music.","Me gusta escuchar música."],["What do you do in your free time?","¿Qué haces en tu tiempo libre?"],["I play soccer on Sundays.","Juego futbol los domingos."],["My favorite music is rock.","Mi música favorita es el rock."],["I don't like reading.","No me gusta leer."],["I'm really into soccer.","Me encanta el futbol."]],"d":[["What do you do in your free time?","I like listening to music."],["Do you like sports?","I play soccer on Sundays."]]},{"id":"12.2","m":"Lo que me gusta","t":"Weekend plans","te":"Planes para el fin de semana","goal":"Hacer planes e invitar a alguien.","w":[["plans","planes"],["want to","querer"],["Let's…","Vamos a…"],["barbecue","carne asada"],["bring","traer"],["excited","emocionado"],["Not really.","La verdad no."]],"r":[["On Friday, Ryan calls Carlos.","El viernes, Ryan le llama a Carlos."],["“Hey, Carlos! Do you have plans this weekend?”","“¡Oye, Carlos! ¿Tienes planes este fin de semana?”"],["“Not really. Why?”","“La verdad no. ¿Por qué?”"],["“We're having a barbecue on Saturday. Do you want to come?”","“Vamos a hacer una carne asada el sábado. ¿Quieres venir?”"],["“Sure! I'm down. What time?”","“¡Claro! Me apunto. ¿A qué hora?”"],["“Around four. Bring the family.”","“Como a las cuatro. Trae a la familia.”"],["“Sounds like a plan! See you Saturday.”","“¡Trato hecho! Nos vemos el sábado.”"],["Carlos tells Laura about the barbecue.","Carlos le cuenta a Laura de la carne asada."],["“Great! Let's bring some tortillas and salsa.”","“¡Qué bien! Llevemos tortillas y salsa.”"],["The kids are very excited.","Los niños están muy emocionados."]],"q":[["What is the plan?","¿Cuál es el plan?",["A barbecue","A movie","A soccer game"],0],["What day is it?","¿Qué día es?",["Saturday","Sunday","Friday"],0],["What does Carlos bring?","¿Qué lleva Carlos?",["Tortillas and salsa","Drinks","A cake"],0]],"g":["want to, Let's y planes","Want to + verbo es querer hacer algo: I want to go. Para invitar: Do you want to come? Let's + verbo es vamos a… para proponer algo juntos: Let's go.",[["Do you want to come?","¿Quieres venir?"],["I want to go to the park.","Quiero ir al parque."],["Let's have a barbecue.","Hagamos una carne asada."]]],"pr":["Want to suena wanna","Al hablar rápido, want to se vuelve wanna y going to se vuelve gonna. No hace falta que tú lo digas así, pero tienes que entenderlo.",["wanna","gonna","Do you wanna come?","I'm gonna go"]],"adv":["I'm down! · Sounds like a plan.","I'm down significa me apunto, cuenta conmigo. Sounds like a plan significa perfecto, trato hecho. Las dos son muy comunes entre amigos.","Wanna grab a coffee? I'm down! Sounds like a plan."],"p":[["Do you have plans this weekend?","¿Tienes planes este fin de semana?"],["Do you want to come?","¿Quieres venir?"],["Sure, I'm down.","Claro, me apunto."],["What time?","¿A qué hora?"],["Let's go!","¡Vámonos!"],["Sounds like a plan!","¡Trato hecho!"]],"d":[["Do you have plans this weekend?","Not really. Why?"],["Do you want to come to a barbecue?","Sure, I'm down. What time?"],["Around four.","Sounds like a plan!"]],"mis":"Invita a alguien en voz alta a hacer algo este fin de semana: di qué, cuándo y a qué hora. Termina con Sounds like a plan!"}];
+
+/* ---------- "Desde cero": escucha y repite (sin decir okay Maya) ---------- */
+const CURR=COURSE.map(l=>({id:l.id,t:l.te,p:l.p,d:l.d}));
+const MORE_TOPICS=['En el doctor','En el hotel','En el aeropuerto','El clima','Llamar por teléfono','En el banco','En el supermercado','En la gasolinera','Mi fin de semana','Hacer planes','En la escuela','El transporte'];
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const numWords=n=>n<20?[NUMW[n]]:n<100?[TENS[Math.floor(n/10)]].concat(n%10?[NUMW[n%10]]:[]):String(n).split('').map(d=>NUMW[+d]);
+const CONTR={"i'm":"i am","you're":"you are","it's":"it is","that's":"that is","what's":"what is","where's":"where is","he's":"he is","she's":"she is","i'd":"i would","i'll":"i will","let's":"let us","don't":"do not","doesn't":"does not","can't":"can not","cannot":"can not","isn't":"is not","we're":"we are","they're":"they are","i've":"i have","o'clock":"oclock","gonna":"going to"};
+function cmpWords(s){const out=[];String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).forEach(w=>{w=w.replace(/^'+|'+$/g,'');if(/^\d+$/.test(w)){out.push(...numWords(+w));return}const c=CONTR[w];if(c)out.push(...c.split(' '));else if(w)out.push(w)});return out}
+function scoreSaid(target,said){const A=cmpWords(target),B=cmpWords(said);if(!A.length)return{pct:0,miss:[]};const ok=new Set(lcs(A,B).filter(o=>o[0]==='=').map(o=>o[1]));return{pct:ok.size/A.length,miss:String(target).split(/\s+/).filter((w,i)=>i<A.length&&!ok.has(i)).map(w=>w.replace(/[^A-Za-z0-9'’]/g,'')).filter(Boolean)}}
+const LS=new Set(['lrep','lquiz','ldlg']);
+Object.assign(HFTXT,{lrep:'Repite',lquiz:'¿Cómo se dice?',ldlg:'Contesta en inglés'});
+const LCMDS=[
+ [/^(?:repite|repitelo|repeat|repeat that|again|otra vez|one more time)$/,()=>learnRepeat(0)],
+ [/^(?:mas lento|despacio|slower|slowly|slow down)$/,()=>learnRepeat(.7)],
+ [/^(?:no se|no say|nose|no lo se|i don'?t know|i do not know|dunno|help|ayuda|i forgot)$/,()=>learnReveal()],
+ [/^(?:siguiente|next|skip|pasale)$/,()=>{markKnown(LN.cur,false);learnNext()}],
+ [/^(?:alto|stop|termina|terminar|pausa|para)$/,()=>hfSay([{t:'Listo, terminamos por hoy. ¡Buen viaje!',l:'es'}],hfStop)]];
+let LN={plan:[],idx:0,cur:null,stage:0,tries:0,revealed:false,timer:0,unitMode:false,afterReview:false,last:[],lastState:'lrep',lastLabel:''};
+const unitAt=i=>i<CURR.length?CURR[i]:((S.units||[])[i-CURR.length]||null);
+const unitCount=()=>CURR.length+((S.units||[]).length);
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dueReviews(){const t=today();return Object.values(S.known||{}).filter(k=>k&&k.due<=t).sort((a,b)=>a.due<b.due?-1:1).slice(0,5)}
+function markKnown(it,good){if(!it)return;const en=it.type==='dlg'?it.a:it.en,es=it.type==='dlg'?(it.hint||''):it.es;if(!en||!es||!/[.!?]$/.test(en.trim()))return;S.known=S.known||{};const k0=key(en),k=S.known[k0]||{en,es,b:0,due:''};k.en=en;k.es=es;
+ if(it.type==='teach'){if(!k.due)k.due=addDays(1)}else{k.b=good?Math.min(k.b+1,4):0;k.due=addDays([1,3,7,14,30][k.b])}S.known[k0]=k}
+function buildPlan(u){const plan=[],P=u.p.map(([en,es])=>({en,es}));for(let i=0;i<P.length;i+=3){const ch=P.slice(i,i+3);ch.forEach(x=>plan.push({type:'teach',...x}));const q=ch.slice(1).concat(ch.slice(0,1));q.forEach(x=>plan.push({type:'quiz',...x}))}
+ (u.d||[]).forEach(([q,a],i)=>{const src=u.p.find(p=>key(p[0])===key(a));plan.push({type:'dlg',q,a,hint:src?src[1]:'',first:i===0})});return plan}
+function learnSay(segs,st,label){LN.last=segs;LN.lastState=st;LN.lastLabel=label;hfSay(segs,()=>{hfListen(st,label);if(st!=='lrep')armTimer(10000)})}
+function armTimer(ms){clearTimeout(LN.timer);LN.timer=setTimeout(()=>{if(HF.on&&(HF.state==='lquiz'||HF.state==='ldlg'))learnReveal()},ms)}
+function present(it){LN.cur=it;LN.stage=0;LN.tries=0;LN.revealed=false;
+ if(it.type==='teach'){const first=!Object.keys(S.known||{}).length&&LN.idx===0;learnSay([...(first?[{t:'Escucha la frase en español y luego en inglés. Después la repites.',l:'es'}]:[]),{t:it.es,l:'es'},{t:'En inglés se dice:',l:'es'},{t:it.en,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+it.en);return}
+ if(it.type==='quiz'){learnSay([{t:it.review?'¿Te acuerdas? ¿Cómo se dice:':'¿Cómo se dice:',l:'es'},{t:it.es,l:'es'}],'lquiz','¿Cómo se dice? '+it.es);return}
+ learnSay([...(it.first?[{t:'Ahora una mini plática. Yo te pregunto en inglés y tú contestas con lo que aprendiste.',l:'es'}]:[]),{t:it.q,l:'en',r:.9}],'ldlg','Contesta: '+it.q)}
+function learnTarget(){const it=LN.cur;return it?(it.type==='dlg'?it.a:it.en):''}
+function learnHear(text,fin){if(!fin){if(text){$('#dLive').textContent=text;if(HF.state!=='lrep')armTimer(7000)}return}
+ clearTimeout(LN.timer);const n=nrm(text);if(!n)return;$('#dLive').textContent='Tú: '+text;
+ for(const [re,fn] of LCMDS){if(re.test(n)){beep([440]);fn();return}}
+ learnAnswer(text)}
+function learnAnswer(said){const it=LN.cur;if(!it)return;beep([520]);const target=learnTarget(),r=scoreSaid(target,said),good=r.pct>=.7;
+ if(it.type==='teach'&&LN.stage===0&&good){LN.stage=1;learnSay([{t:praise('es'),l:'es'},{t:'Ahora a velocidad normal:',l:'es'},{t:target,l:'en',r:1},{t:'Repite.',l:'es'}],'lrep','Repite: '+target);return}
+ if(good){markKnown(it,!LN.revealed);hfSay([{t:LN.stage===1&&it.type==='teach'?'¡Eso! Ya la tienes.':praise('es'),l:'es'}],learnNext);return}
+ if(it.type==='teach'&&LN.stage===1){markKnown(it,true);hfSay([{t:'Bien. La vamos a repasar.',l:'es'}],learnNext);return}
+ LN.tries++;
+ if(LN.tries<=2){const segs=[{t:LN.revealed||it.type==='teach'?'Casi.':'Se dice así:',l:'es'}];if(r.miss.length&&r.pct>0)segs.push({t:'Fíjate en:',l:'es'},{t:r.miss.slice(0,2).join(', '),l:'en',r:.75});segs.push({t:target,l:'en',r:.8},{t:'Repite.',l:'es'});LN.revealed=true;learnSay(segs,'lrep','Repite: '+target);return}
+ markKnown(it,false);hfSay([{t:'Va mejorando. La repasamos después.',l:'es'}],learnNext)}
+function learnReveal(){const it=LN.cur;if(!it)return;const target=learnTarget();LN.revealed=true;learnSay([{t:it.type==='dlg'?'Puedes contestar:':'Se dice:',l:'es'},{t:target,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+target)}
+function learnRepeat(rate){const segs=LN.last.filter(x=>x.l==='en').map(x=>({...x,r:rate||x.r}));if(!segs.length){hfListen(LN.lastState,LN.lastLabel);return}hfSay(segs,()=>{hfListen(LN.lastState,LN.lastLabel);if(LN.lastState!=='lrep')armTimer(10000)})}
+function learnNext(){LN.idx++;if(LN.unitMode){S.lp=LN.idx}save();learnStep()}
+function learnStep(){if(!HF.on)return;const it=LN.plan[LN.idx];
+ if(it){present(it);return}
+ if(LN.afterReview){LN.afterReview=false;startUnitPlan(true);return}
+ if(LN.unitMode){learnUnitDone();return}
+ hfSay([{t:'Terminamos el repaso. ¡Buen trabajo!',l:'es'}],hfStop)}
+function startUnitPlan(announce){const u=unitAt(S.lu||0);
+ if(!u){makeUnit();return}
+ LN.plan=buildPlan(u);LN.idx=Math.min(S.lp||0,LN.plan.length);LN.unitMode=true;renderLearnInfo();
+ if(announce)hfSay([{t:`Lección ${uName(S.lu||0)}: ${dot(u.t)}`,l:'es'}],learnStep);else learnStep()}
+function learnUnitDone(){const n=(S.lu||0)+1,u=unitAt(S.lu||0),un=uName(n-1);S.lu=n;S.lp=0;markDay();save();renderLearnInfo();const nx=unitAt(n);
+ hfSay([{t:`¡Terminaste la lección ${un}: ${u?u.t:''}!`,l:'es'},...(nx?[{t:`Sigue la lección ${uName(n)}: ${dot(nx.t)}`,l:'es'}]:[])],()=>startUnitPlan(false))}
+async function makeUnit(){if(!HF.on)return;HF.state='thinking';hfUI();$('#dLive').textContent='Preparando una lección nueva…';const n=unitCount()+1,topic=MORE_TOPICS.at((n-CURR.length-1)%MORE_TOPICS.length);
+ const known=Object.values(S.known||{}).slice(-40).map(k=>k.en).join(' | ');
+ try{const v=await ask(`Create lesson ${n} of a spoken American English course for a Mexican Spanish speaker who started from zero. Topic: ${topic}. They already know: ${known}. Give 6 new, very common, natural phrases (max 7 words each) with natural Mexican Spanish translations, and 2 dialog turns where a native speaker asks a short question ("q") and the learner answers with one of the new phrases ("a"). Return ONLY JSON: {"t":"topic in Spanish","p":[["English","Español"]],"d":[["question","answer"]]}`);
+  const p=(Array.isArray(v.p)?v.p:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&x[0].length<80).slice(0,8);
+  if(p.length<3)throw{code:'parse'};const d=(Array.isArray(v.d)?v.d:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string').slice(0,3);
+  S.units=(S.units||[]).concat([{t:typeof v.t==='string'&&v.t?v.t.slice(0,40):topic,p,d}]);save();renderLearnInfo();startUnitPlan(true)}
+ catch(e){hfSay([{t:errMsg(e),l:'es'},{t:'Mientras tanto, repasamos lo que ya sabes.',l:'es'}],()=>{const ks=Object.values(S.known||{}).slice(0,6);LN.plan=ks.map(k=>({type:'quiz',en:k.en,es:k.es,review:1}));LN.idx=0;LN.unitMode=false;LN.afterReview=false;if(!LN.plan.length){hfStop();return}learnStep()})}}
+function learnBegin(){clearTimeout(LN.timer);LN={plan:[],idx:0,cur:null,stage:0,tries:0,revealed:false,timer:0,unitMode:false,afterReview:false,last:[],lastState:'lrep',lastLabel:''};
+ const due=dueReviews(),u=unitAt(S.lu||0),intro=[{t:'Modo desde cero. Escucha y repite. Aquí no tienes que decir okay Maya.',l:'es'}];
+ if(due.length){intro.push({t:'Primero repasamos lo que ya aprendiste.',l:'es'});LN.plan=due.map(k=>({type:'quiz',en:k.en,es:k.es,review:1}));LN.afterReview=true;hfSay(intro,learnStep);return}
+ if(u)intro.push({t:`Lección ${uName(S.lu||0)}: ${dot(u.t)}`,l:'es'});hfSay(intro,()=>startUnitPlan(false))}
+function renderLearnInfo(){const box=$('#learnInfo');if(!box)return;const lu=S.lu||0,u=unitAt(lu),known=Object.keys(S.known||{}).length,due=dueReviews().length;
+ box.textContent=(u?`Vas en la lección ${uName(lu)}: ${dot(u.t)}`:'Terminaste las lecciones básicas: Maya prepara lecciones nuevas.')+` Sabes ${known} ${known===1?'frase':'frases'}`+(due?` y hoy repasas ${due}.`:'.');
+ const sel=$('#unitSel');sel.textContent='';for(let i=0;i<unitCount();i++){const o=el('option',null,`${uName(i)} · ${unitAt(i).t}`);o.value=i;sel.append(o)}const o=el('option',null,'Lección nueva con Maya');o.value=unitCount();sel.append(o);sel.value=String(Math.min(lu,unitCount()));
+ sel.disabled=HF.on;document.querySelectorAll('.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===S.hfMode);b.disabled=HF.on});
+ $('#talkBits').hidden=S.hfMode!=='talk';$('#learnBits').hidden=S.hfMode!=='learn'}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(HF.on)return;S.hfMode=b.dataset.m;save();renderDrive()});
+$('#unitSel').onchange=e=>{S.lu=+e.target.value;S.lp=0;save();renderLearnInfo()};
+
+/* ---------- Curso: lecciones que empiezan con lectura ---------- */
+const CLV=[
+ {n:1,c:'A1',t:'Primeros pasos',d:'Al terminar entiendes y usas expresiones cotidianas y frases muy básicas para tu día a día: saludar, pedir, pagar, preguntar y hablar de ti.'},
+ {n:2,c:'A2',t:'La vida diaria en EE. UU.',d:'Frases frecuentes sobre tu vida: familia, compras, tu zona y tu trabajo. Toque avanzado: los phrasal verbs más usados.',m:['El fin de semana pasado','En el doctor','Llamadas y mensajes','Rentar un departamento','En el súper','Manejar en EE. UU.','Planes y futuro','El clima','Experiencias','Banco y pagos','Salud y hábitos','Viajes por EE. UU.']},
+ {n:3,c:'B1',t:'Independiente',d:'Entiendes las ideas principales del trabajo, la escuela y el tiempo libre, y te defiendes en casi cualquier situación. Toque avanzado: idioms y combinaciones nativas.',m:['Entrevista de trabajo','Servicio al cliente','Contar historias','Opiniones','Noticias locales','La escuela de los hijos','Dinero y presupuesto','Tecnología','Estrés y bienestar','Cultura de EE. UU.','Problemas en casa','Proyecto: tu historia']},
+ {n:4,c:'B2',t:'Fluidez',d:'Conversas con nativos con fluidez y naturalidad, y explicas tu punto de vista con ventajas y desventajas. Toque avanzado: matices de C1, registro y habla a velocidad nativa.',m:['Negociar','Juntas de trabajo','Debatir','Medios y podcasts','Leyes y derechos','Ciencia y salud','Emprender','Humor y sarcasmo','Regiones y acentos','Correos formales','Presentaciones','Proyecto final']}];
+const CSTEPS=[['w','Palabras'],['r','Lectura'],['q','Preguntas'],['g','Gramática'],['pr','Pronunciación'],['h','Habla'],['adv','Toque avanzado']];
+const EXAM={
+ r:["It's Saturday morning in San Antonio.","Carlos wakes up at seven.","He doesn't work on weekends.","He makes coffee and reads a message from his boss, Mike:","“Can you work on Monday at six?”","Carlos answers, “Sure, no problem.”","At ten, the family goes to a big store.","Sofi needs new shoes for school.","Her old shoes are too small.","The new shoes are thirty dollars.","Diego wants a toy, but Laura says no.","At one, they eat lunch at a restaurant.","Carlos orders chicken and rice.","In the afternoon, Carlos plays soccer at the park.","In the evening, they have a barbecue with Ryan and his family.","It's a great day!"],
+ q:[["What day is it?","¿Qué día es?",["Saturday","Monday","Sunday"],0],["What does Mike want?","¿Qué quiere Mike?",["Carlos to work on Monday","A new truck","A cup of coffee"],0],["Why does Sofi need new shoes?","¿Por qué necesita Sofi zapatos nuevos?",["Her old shoes are too small","She doesn't like her old shoes","Her old shoes are too big"],0],["How much are the new shoes?","¿Cuánto cuestan los zapatos nuevos?",["Thirty dollars","Thirteen dollars","Three dollars"],0],["What does Carlos do in the afternoon?","¿Qué hace Carlos en la tarde?",["He plays soccer","He works","He goes to the dentist"],0]],
+ l:[["It's thirteen dollars.",["Son 13 dólares.","Son 30 dólares.","Son 3 dólares."],0],["Turn left at the light.",["Da vuelta a la izquierda en el semáforo.","Da vuelta a la derecha en el semáforo.","Sigue derecho dos cuadras."],0],["Does Tuesday work for you?",["¿Te queda bien el martes?","¿Trabajas el martes?","¿Qué día es hoy?"],0],["Can I get a box, please?",["¿Me da una caja para llevar?","¿Me trae la cuenta?","¿Me da una bolsa?"],0],["She works the night shift.",["Trabaja en el turno de noche.","Trabaja todos los días.","Trabaja en la mañana."],0]],
+ p:["Nice to meet you.","Can you repeat that, please?","Can I get a large coffee?","This is my family.","She works at a hospital.","Sounds like a plan!"],
+ cd:["Saludar, presentarme y despedirme.","Decir que no entiendo y pedir que me repitan o me deletreen algo.","Pedir comida o una bebida y pagar.","Entender y decir precios, mi edad y mi teléfono.","Hablar de mi familia.","Contar mi rutina y la de otra persona.","Decir la hora y hacer una cita.","Preguntar dónde está algo y entender indicaciones sencillas.","Pedir una talla, comprar ropa y devolver algo.","Decir a qué me dedico, qué me gusta hacer e invitar a alguien."]};
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const CS=()=>{const c=S.course||(S.course={});for(const k of ['done','sc','st','ans','mis','again'])c[k]=c[k]||{};c.ex=c.ex||{r:[],l:[],p:[],cd:[]};return c};
+let CV={id:null,step:0,trans:false,exam:false,es:0,done:false,pi:0},cTok=0;
+const cIdx=id=>COURSE.findIndex(l=>l.id===id);
+const nextLesson=()=>COURSE.find(l=>!CS().done[l.id])||null;
+const dot=t=>/[.!?…]$/.test(String(t).trim())?t:t+'.';
+const uName=i=>{const u=unitAt(i);return u&&u.id?u.id:String(i+1)};
+function migrateCourse(){if(S.cv===2)return;const map=[0,1,2,4,6,8,14,16,12,20,18,22],lu=S.lu||0;if(lu>0)S.lu=lu<12?map[lu]:COURSE.length+(lu-12);S.lp=0;S.cv=2;save()}
+function hsh(s){let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h}
+function order(seed,n){const h=hsh(seed),o=[...Array(n).keys()],r=h%n,a=o.slice(r).concat(o.slice(0,r));return (h>>3)&1?a.reverse():a}
+function sayP(text,rate){return new Promise(res=>{const r=rate||+S.rate||1,t=setTimeout(res,String(text).length*130+3500),fin=()=>{clearTimeout(t);res()};
+ if(tts){tts.speak(String(text),{voice:S.voice,rate:Math.max(.7,Math.min(1.5,r)),language:'en'}).then(fin,fin);return}
+ if(synth){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;const v=pickVoice();if(v)u.voice=v;u.onend=fin;u.onerror=fin;synth.speak(u)}catch(e){fin()}return}
+ fin()})}
+function cStop(){cTok++;if(!HF.on)stopSpeak();document.querySelectorAll('#course .on').forEach(x=>x.classList.remove('on'))}
+function cSay(t,r){if(HF.on)return;cStop();speak(t,r)}
+async function cPlay(nodes,rate){if(HF.on)return;cStop();const tok=cTok;for(const n of nodes){if(tok!==cTok)return;n.classList.add('on');await sayP(n.dataset.t,rate);n.classList.remove('on')}}
+function cTop(){const v=$('#v-course');if(v)window.scrollTo(0,Math.max(0,v.offsetTop-$('.tabs').offsetHeight))}
+function btn(cls,txt,fn,label){const b=el('button',cls,txt);b.type='button';if(fn)b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b}
+function spkBtn(text,rate,txt){const b=btn('sb',null,()=>cSay(text,rate),txt?null:'Escuchar');b.innerHTML=SPK+(txt?esc(txt):'');return b}
+function playRow(en,es,rate){const b=btn('pl',null,()=>cSay(en,rate||.9));b.dataset.t=en;b.innerHTML=SPK;const t=el('span');t.append(el('b',null,en));if(es)t.append(el('span','es',es));b.append(t);return b}
+function playAll(box,rate,label){return btn('sb',label||'Escuchar todas',()=>cPlay([...box.querySelectorAll('.pl')],rate||.9))}
+function toTone(en,es,label){if(HF.on)return;loadSentence({t:en,es},label);go('tone');window.scrollTo(0,0)}
+function sayField(onCheck,ph){const f=el('div','field'),inp=el('input');inp.placeholder=ph||'Lo que dijiste';inp.autocomplete='off';inp.setAttribute('aria-label','Tu respuesta');
+ const m=btn('ic cmic',null,()=>{if(!dOn)inp.value='';mic(inp,m)},'Hablar');m.innerHTML=MIC;m.hidden=!dict;
+ inp.onfinal=()=>{try{dict.stop().catch(()=>{})}catch(e){}onCheck(inp.value)};
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();onCheck(inp.value)}};
+ f.append(inp,m,btn('btn','Revisar',()=>onCheck(inp.value)));return f}
+function hint(){return el('p','small',dict?'Toca el micrófono y habla; se revisa solo. También puedes escribir.':'Usa el micrófono de tu teclado o escribe tu respuesta, y toca Revisar.')}
+function mcq(box,items,store,seed,after){items.forEach((it,qi)=>{const [q,es,opts,a]=it,f=el('fieldset','qq'),lg=el('legend'),sel=store[qi];
+  if(q)lg.append(el('b',null,`${qi+1}. ${q}`));if(es)lg.append(el('span','es',es));f.append(lg);
+  if(it.audio){const r=el('div','row');r.append(spkBtn(it.audio,1,` Escuchar ${qi+1}`),btn('sb','Lento',()=>cSay(it.audio,.7)));f.append(r)}
+  order(seed+qi,opts.length).forEach(oi=>{const b=btn('opt',opts[oi],()=>{store[qi]=oi;save();after()});if(sel!=null){b.disabled=true;if(oi===a)b.classList.add('ok');else if(oi===sel)b.classList.add('bad')}f.append(b)});
+  if(sel!=null){f.append(el('p',sel===a?'okt':'badt',sel===a?'¡Correcto!':'La respuesta correcta está en verde.'));if(it.audio)f.append(el('p','small','Decía: '+it.audio))}
+  box.append(f)});
+ return items.filter((x,i)=>store[i]===x[3]).length}
+
+function renderCourse(){const box=$('#course');if(!box)return;cStop();box.textContent='';if(CV.exam)renderExam(box);else if(CV.id)renderLesson(box);else renderCHome(box)}
+function renderCHome(box){const c=CS(),L=CLV[0],nd=COURSE.filter(l=>c.done[l.id]).length,nx=nextLesson();
+ const h=el('div','chead');h.append(el('p','kick','Nivel 1 · A1'),el('h2','ct',L.t),el('p','small',L.d));
+ const bar=el('div','bar'),fill=el('i');fill.style.width=Math.round(nd/COURSE.length*100)+'%';bar.append(fill);bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',COURSE.length);bar.setAttribute('aria-valuenow',nd);bar.setAttribute('aria-label','Lecciones terminadas');
+ h.append(bar,el('p','small',`${nd} de ${COURSE.length} lecciones terminadas`+(c.exam&&c.exam.pass?' · Examen aprobado':'')));
+ const due=COURSE.find(l=>c.again[l.id]&&c.again[l.id]<=today());
+ if(due)h.append(el('p','err',`Antes de avanzar, repite la lectura de la lección ${due.id}.`));
+ const tgt=due||nx;h.append(btn('btn big',tgt?`${nd?'Continuar':'Empezar'}: ${tgt.id} · ${tgt.t}`:'Presentar el examen del Nivel 1',()=>tgt?openLesson(tgt.id,due?1:null):openExam()));
+ h.append(el('p','small','Cada lección empieza con una historia corta: la lees, la escuchas, contestas preguntas, ves la gramática y la pronunciación, y terminas hablando. Toma unos 30 minutos. Después practicas sus frases en el carro con Manos libres.'));
+ box.append(h,el('h3','dh','Módulos'));
+ const mods=[];COURSE.forEach(l=>{let m=mods.find(x=>x.n===l.m);if(!m)mods.push(m={n:l.m,ls:[]});m.ls.push(l)});
+ mods.forEach((m,k)=>{const md=el('div','mod'),mh=el('div','mh');mh.append(el('span','mn',String(k+1)),el('b',null,m.n));const ms=m.ls.find(l=>l.mis);if(ms&&c.mis[ms.id])mh.append(el('span','tag ok','Misión hecha'));md.append(mh);
+  m.ls.forEach(l=>{const d=c.done[l.id],b=btn('les'+(tgt&&tgt.id===l.id?' next':''),null,()=>openLesson(l.id)),ck=el('span','ck'+(d?' on':''),d?'✓':''),tx=el('span','lt2');ck.setAttribute('aria-hidden','true');tx.append(el('b',null,`${l.id} · ${l.t}`),el('small',null,l.te));b.append(ck,tx);const sc=c.sc[l.id];if(sc)b.append(el('span','scr',`${sc[0]}/${sc[1]}`));if(d)b.setAttribute('aria-label',`${l.id} ${l.t}, terminada`);md.append(b)});
+  box.append(md)});
+ const ex=btn('les exam',null,openExam),ek=el('span','ck'+(c.exam&&c.exam.pass?' on':''),c.exam&&c.exam.pass?'✓':'');ek.setAttribute('aria-hidden','true');const et=el('span','lt2');et.append(el('b',null,'Examen del Nivel 1'),el('small',null,c.exam&&c.exam.pass?'Aprobado. Ya puedes con el nivel A1.':'Lectura, escucha, pronunciación y lo que ya puedes hacer. Preséntalo al terminar las 24 lecciones.'));ex.append(ek,et);box.append(ex);
+ box.append(el('h3','dh','Próximos niveles'));
+ CLV.slice(1).forEach(L=>{const d=el('details','soon'),s=el('summary');s.append(el('b',null,`Nivel ${L.n} · ${L.c} · ${L.t}`),el('span','tag','Próximamente'));const ol=el('ol');L.m.forEach(x=>ol.append(el('li',null,x)));d.append(s,el('p','small',L.d),ol);box.append(d)});
+ box.append(el('p','small','Cada nivel nuevo llega a la app como actualización, sin reinstalar.'))}
+function openLesson(id,step){const c=CS();CV={id,step:step!=null?step:(c.done[id]?0:(c.st[id]||0)),trans:false,exam:false,es:0,done:false,pi:0};if(step===1&&c.again[id]){delete c.again[id];c.ans[id]=[];save()}renderCourse();cTop()}
+function cStep(i){CV.step=Math.max(0,Math.min(CSTEPS.length-1,i));CV.pi=0;CS().st[CV.id]=CV.step;save();renderCourse();cTop()}
+function renderLesson(box){const l=COURSE[cIdx(CV.id)],c=CS();if(!l){CV.id=null;renderCHome(box);return}
+ const top=el('div','row between ltop');top.append(btn('sb','‹ Lecciones',()=>{CV.id=null;renderCourse();cTop()}),el('span','small',`Lección ${l.id} · ${l.m}`));box.append(top);
+ const nav=el('div','steps');nav.setAttribute('aria-label','Pasos de la lección');CSTEPS.forEach(([k,n],i)=>{const b=btn('stp'+(i<CV.step||c.done[l.id]?' past':''),`${i+1} ${n}`,()=>cStep(i));if(i===CV.step&&!CV.done)b.setAttribute('aria-current','step');nav.append(b)});box.append(nav);
+ if(CV.done){renderDone(box,l);return}
+ const body=el('div','lbody');box.append(body);[cW,cR,cQ,cG,cPr,cH,cAdv][CV.step](body,l,c);
+ const bn=el('div','row lnav'),pv=btn('btn alt','‹ Anterior',()=>cStep(CV.step-1));pv.disabled=CV.step===0;
+ bn.append(pv,btn('btn',CV.step<CSTEPS.length-1?`${CSTEPS[CV.step+1][1]} ›`:'Terminar lección',()=>CV.step<CSTEPS.length-1?cStep(CV.step+1):finishLesson(l)));box.append(bn);
+ requestAnimationFrame(()=>{const a=nav.querySelector('[aria-current]');if(a)nav.scrollLeft=a.offsetLeft-nav.offsetLeft-24})}
+function cW(b,l){b.append(el('h2','ct',l.t),el('p','sub',l.te));const g=el('p','goal');g.append(el('b',null,'Hoy vas a poder: '),document.createTextNode(l.goal));b.append(g);
+ b.append(el('h3','dh','Palabras clave'),el('p','small','Aparecen en la lectura. Tócalas para oírlas y repítelas en voz alta.'));
+ const box=el('div','pls');l.w.forEach(([en,es])=>box.append(playRow(en,es,.85)));b.append(box,playAll(box,.85))}
+function cR(b,l){b.append(el('h2','ct',l.t),el('p','small','1. Léela completa, sin traducción. 2. Escúchala siguiendo el texto. 3. Toca una frase para oírla otra vez. Usa la traducción solo si la necesitas.'));
+ const rd=el('div','rd'+(CV.trans?' tr':'')),r=el('div','row');
+ r.append(btn('sb','Escuchar todo',()=>cPlay([...rd.querySelectorAll('.sn')],1)),btn('sb','Lento',()=>cPlay([...rd.querySelectorAll('.sn')],.75)));
+ const tb=btn('sb'+(CV.trans?' on':''),'Traducción',()=>{CV.trans=!CV.trans;renderCourse()});tb.setAttribute('aria-pressed',CV.trans);r.append(tb);r.firstChild.insertAdjacentHTML('afterbegin',SPK);
+ l.r.forEach(([en,es])=>{const s=el('span','sn');s.dataset.t=en;s.tabIndex=0;s.setAttribute('role','button');s.append(el('span','e',en));if(CV.trans)s.append(el('span','s',es));
+  const play=()=>{cStop();s.classList.add('on');sayP(en,.9).then(()=>s.classList.remove('on'))};s.onclick=play;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}};rd.append(s,document.createTextNode(' '))});
+ const wc=l.r.reduce((n,s)=>n+s[0].split(/\s+/).length,0);b.append(r,rd,el('p','small',`${wc} palabras. Léela y escúchala al menos dos veces antes de pasar a las preguntas.`))}
+function cQ(b,l,c){b.append(el('h2','ct','Preguntas'),el('p','small','Contesta sin ver la traducción. Si dudas, regresa a la lectura.'));
+ const st=c.ans[l.id]||(c.ans[l.id]=[]),n=mcq(b,l.q,st,l.id,()=>{const k=l.q.filter((x,i)=>st[i]===x[3]).length;if(l.q.every((x,i)=>st[i]!=null)){c.sc[l.id]=[k,l.q.length];if(k<2)c.again[l.id]=addDays(1);else delete c.again[l.id]}save();renderCourse()});
+ if(l.q.every((x,i)=>st[i]!=null)){b.append(el('p','qres',`${n} de 3`),el('p',n<2?'err':null,n===3?'¡Entendiste todo! Pasa a la gramática.':n===2?'Muy bien. Busca en la lectura la que fallaste.':'Lee y escucha la historia otra vez. Mañana repite esta lectura antes de avanzar.'));
+  const r=el('div','row');r.append(btn('btn alt','Volver a la lectura',()=>cStep(1)),btn('btn alt','Contestar otra vez',()=>{c.ans[l.id]=[];save();renderCourse()}));b.append(r)}}
+function cG(b,l){const [t,es,ex]=l.g;b.append(el('h2','ct','Gramática'),el('h3','dh',t),el('p',null,es),el('h3','dh','Ejemplos'));const box=el('div','pls');ex.forEach(([en,e])=>box.append(playRow(en,e,.9)));b.append(box)}
+function cPr(b,l){const [t,es,ws]=l.pr;b.append(el('h2','ct','Pronunciación'),el('h3','dh',t),el('p',null,es));
+ const ch=el('div','chips');ws.forEach(w=>{const x=btn('chip pl',null,()=>cSay(w,.85));x.dataset.t=w;x.innerHTML=SPK;x.append(document.createTextNode(' '+w));ch.append(x)});b.append(ch);
+ const r=el('div','row');r.append(btn('sb','Escuchar todas',()=>cPlay([...ch.querySelectorAll('.pl')],.85)),btn('sb','Lento',()=>cPlay([...ch.querySelectorAll('.pl')],.7)));b.append(r);
+ const w=ws[CV.pi%ws.length],pb=el('div','prac'),out=el('p','out');pb.append(el('p','small',`Ahora dilo tú (${CV.pi%ws.length+1} de ${ws.length}). El dictado te dice si te entendió.`));const tg=el('p','tgt');tg.append(document.createTextNode(w+' '),spkBtn(w,.8));pb.append(tg,
+  sayField(v=>{if(!v.trim()){out.textContent='No escuché nada. Intenta otra vez.';return}const s=scoreSaid(w,v);out.className='out '+(s.pct>=.85?'okt':'badt');out.textContent=s.pct>=.85?'¡Te entendió perfecto!':s.pct>0?`Casi. Entendió “${v.trim()}”. Fíjate en: ${s.miss.join(', ')}.`:`Entendió “${v.trim()}”. Escúchala otra vez y repite despacio.`}),out,hint());
+ pb.append(btn('btn alt',ws.length>1?'Siguiente palabra ›':'Otra vez',()=>{CV.pi++;renderCourse()}));b.append(pb);
+ const tn=el('div','prac');tn.append(el('h3','dh','Entonación'),el('p','small','Mide la melodía de tu voz con una frase de la lección en el laboratorio de Tono.'),(()=>{const m=l.p.slice().sort((a,b)=>b[0].split(' ').length-a[0].split(' ').length)[0];return btn('btn alt',`Medir: ${m[0]}`,()=>toTone(m[0],m[1],'Lección '+l.id))})());b.append(tn)}
+function cH(b,l){b.append(el('h2','ct','Habla'),el('h3','dh','Frases clave'),el('p','small','Escúchalas y repítelas en voz alta hasta que te salgan sin pensar. Toca Tono para medir tu entonación.'));
+ const box=el('div','pls');l.p.forEach(([en,es])=>{const r=el('div','prow');r.append(playRow(en,es,.9),btn('sb','Tono',()=>toTone(en,es,'Lección '+l.id),'Medir entonación de '+en));box.append(r)});b.append(box,playAll(box,.9));
+ b.append(el('h3','dh','Mini plática'),el('p','small','Maya te pregunta. Contesta en voz alta con lo que aprendiste.'),hint());
+ l.d.forEach(([q,a],i)=>{const t=el('div','turn'),mq=el('p','mq'),out=el('p','out'),open=!/[.!?]$/.test(a.trim());mq.append(el('b',null,'Maya'),document.createTextNode(q),spkBtn(q,.9));t.append(mq,sayField(v=>{if(!v.trim()){out.textContent='No escuché nada. Intenta otra vez.';return}const s=scoreSaid(a,v),ok=s.pct>=(open?.99:.7);out.className='out '+(ok?'okt':'badt');out.textContent=ok?(open?'¡Bien! Así se dice.':`¡Bien! Un nativo diría: ${a}`):`Casi. Puedes decir: ${a}${open?' + tu información':''}`},'Tu respuesta en inglés'),out,btn('sb','No sé',()=>{out.className='out';out.textContent=`Puedes decir: ${a}${open?' …y completas con lo tuyo.':''}`;cSay(a,.85)}));b.append(t)});
+ b.append(el('p','small','En el carro, Maya te hace esta misma plática por voz, con Manos libres.'))}
+function cAdv(b,l,c){const [ph,es,ex]=l.adv;b.append(el('span','tag','Toque avanzado'),el('p','adv',ph),el('p',null,es));const box=el('div','pls');box.append(playRow(ex,'',.95));b.append(box);
+ if(l.mis){const m=el('div','misn'),lb=el('label','row toggle'),cb=el('input');cb.type='checkbox';cb.checked=!!c.mis[l.id];cb.onchange=()=>{if(cb.checked)c.mis[l.id]=today();else delete c.mis[l.id];save()};lb.append(cb,document.createTextNode(' Ya hice la misión'));m.append(el('h3',null,'Misión del módulo: vida real'),el('p',null,l.mis),lb);b.append(m)}
+ b.append(el('p','small','Al terminar, las 6 frases clave pasan a tu repaso: Maya te las pregunta en el carro mañana, en 3 días, en una semana y así, justo antes de que se te olviden.'))}
+function finishLesson(l){const c=CS();c.done[l.id]=today();c.st[l.id]=0;l.p.forEach(([en,es])=>markKnown({type:'teach',en,es}));markDay();CV.done=true;save();renderCourse();renderHead();cTop()}
+function renderDone(box,l){const c=CS(),sc=c.sc[l.id],nx=nextLesson(),d=el('div','done');
+ d.append(el('p','qres','¡Lección terminada!'),el('h2','ct',`${l.id} · ${l.t}`));
+ if(sc)d.append(el('p',null,`Preguntas de la lectura: ${sc[0]} de ${sc[1]}.`));
+ d.append(el('p',null,'Tus 6 frases clave ya están en tu repaso. Practícalas hoy en el carro y Maya te las vuelve a preguntar en los próximos días.'));
+ if(c.again[l.id])d.append(el('p','err','Mañana repite esta lectura antes de avanzar.'));
+ const r=el('div','col');if(nx)r.append(btn('btn big',`Siguiente: ${nx.id} · ${nx.t}`,()=>openLesson(nx.id)));else r.append(btn('btn big','Presentar el examen del Nivel 1',openExam));
+ r.append(btn('btn alt','Practicar en el carro',()=>toCar(l.id)),btn('btn alt','Ver todas las lecciones',()=>{CV.id=null;renderCourse();cTop()}));d.append(r);box.append(d)}
+function toCar(id){if(HF.on)return;S.hfMode='learn';S.lu=cIdx(id);S.lp=0;save();CV.id=null;go('drive');renderDrive();window.scrollTo(0,0)}
+
+const EXS=['Lectura','Escucha','Pronunciación','Puedo hacer','Resultado'];
+function openExam(){CV={id:null,step:0,trans:false,exam:true,es:0,done:false,pi:0};renderCourse();cTop()}
+function exStep(i){CV.es=Math.max(0,Math.min(EXS.length-1,i));renderCourse();cTop()}
+function exRes(){const ex=CS().ex,r=EXAM.q.filter((x,i)=>ex.r[i]===x[3]).length/EXAM.q.length,l=EXAM.l.filter((x,i)=>ex.l[i]===x[2]).length/EXAM.l.length,p=EXAM.p.reduce((a,x,i)=>a+(ex.p[i]||0),0)/EXAM.p.length,cd=EXAM.cd.filter((x,i)=>ex.cd[i]).length;
+ return[['Comprensión de lectura',r,.8,Math.round(r*100)+'%','80%'],['Comprensión auditiva',l,.75,Math.round(l*100)+'%','75%'],['Pronunciación',p,.85,Math.round(p*100)+'%','85%'],['Puedo hacer',cd/10,.8,`${cd} de 10`,'8 de 10']]}
+function renderExam(box){const c=CS(),ex=c.ex;const top=el('div','row between ltop');top.append(btn('sb','‹ Lecciones',()=>{CV.exam=false;renderCourse();cTop()}),el('span','small','Examen del Nivel 1 · A1'));box.append(top);
+ const nav=el('div','steps');EXS.forEach((n,i)=>{const b=btn('stp'+(i<CV.es?' past':''),`${i+1} ${n}`,()=>exStep(i));if(i===CV.es)b.setAttribute('aria-current','step');nav.append(b)});box.append(nav);
+ const b=el('div','lbody');box.append(b);const again=()=>renderCourse();
+ if(CV.es===0){b.append(el('h2','ct',"Carlos's Saturday"),el('p','small','Lee la historia sin traducción y contesta. Puedes escucharla una vez.'));const rd=el('div','rd');EXAM.r.forEach(s=>{const x=el('span','sn',s);x.dataset.t=s;rd.append(x,document.createTextNode(' '))});const r=el('div','row');r.append(btn('sb','Escuchar',()=>cPlay([...rd.querySelectorAll('.sn')],1)));b.append(r,rd);mcq(b,EXAM.q,ex.r,'exr',again)}
+ if(CV.es===1){b.append(el('h2','ct','Escucha'),el('p','small','Escucha cada frase sin verla y elige qué significa. Puedes oírla las veces que quieras.'));mcq(b,EXAM.l.map(([a,o,k])=>Object.assign(['','',o,k],{audio:a})),ex.l,'exl',again)}
+ if(CV.es===2){b.append(el('h2','ct','Pronunciación'),el('p','small','Di cada frase. Se guarda tu mejor intento. Escúchala primero si quieres.'),hint());
+  EXAM.p.forEach((ph,i)=>{const t=el('div','turn'),mq=el('p','mq'),out=el('p','out',ex.p[i]!=null?`Mejor intento: ${Math.round(ex.p[i]*100)}%`:'');mq.append(el('b',null,String(i+1)),document.createTextNode(ph),spkBtn(ph,.85));
+   t.append(mq,sayField(v=>{if(!v.trim()){out.textContent='No escuché nada. Intenta otra vez.';return}const s=scoreSaid(ph,v);ex.p[i]=Math.max(ex.p[i]||0,s.pct);save();out.className='out '+(s.pct>=.85?'okt':'badt');out.textContent=`${Math.round(s.pct*100)}%`+(s.miss.length?` · Fíjate en: ${s.miss.join(', ')}`:' · ¡Perfecto!')+` · Mejor intento: ${Math.round(ex.p[i]*100)}%`},'Lo que dijiste'),out);b.append(t)})}
+ if(CV.es===3){b.append(el('h2','ct','Puedo hacer'),el('p','small','Marca solo lo que de verdad puedes hacer en inglés, sin ayuda. Es la lista del marco europeo para el nivel A1, adaptada a tu vida en EE. UU.'));
+  EXAM.cd.forEach((t,i)=>{const lb=el('label','cd'),cb=el('input');cb.type='checkbox';cb.checked=!!ex.cd[i];cb.onchange=()=>{ex.cd[i]=cb.checked;save()};lb.append(cb,el('span',null,'Puedo '+t.charAt(0).toLowerCase()+t.slice(1)));b.append(lb)})}
+ if(CV.es===4){const R=exRes(),pass=R.every(x=>x[1]>=x[2]);if(pass&&!(c.exam&&c.exam.pass)){c.exam={pass:true,date:today()};markDay();save()}
+  b.append(el('h2','ct','Resultado'),el('p','qres',pass?'¡Pasaste el Nivel 1!':'Todavía no, pero vas cerca.'));
+  const tb=el('table','rtab'),hd=el('tr');['Qué se mide','Tú','Meta',''].forEach(x=>hd.append(el('th',null,x)));tb.append(hd);R.forEach(([n,v,g,s,m])=>{const tr=el('tr');tr.append(el('td',null,n),el('td',null,s),el('td',null,m),el('td',v>=g?'okt':'badt',v>=g?'✓':'✗'));tb.append(tr)});b.append(tb);
+  b.append(el('p',null,pass?'Ya entiendes y usas frases básicas del día a día. El Nivel 2 llega como actualización; mientras tanto, sigue repasando en el carro y platicando con Maya.':'Repite las lecciones de lo que te faltó y vuelve a intentarlo. Tus respuestas se guardan; puedes cambiarlas cuando quieras.'));
+  b.append(el('p','small','Las otras dos metas del programa se practican fuera del examen: entonación, 8 de 10 frases bien en Tono, y habla, menos de 2 errores por cada 10 frases al platicar con Maya.'));
+  b.append(btn('btn alt','Borrar respuestas y empezar de nuevo',()=>{c.ex={r:[],l:[],p:[],cd:[]};save();exStep(0)}))}
+ const bn=el('div','row lnav'),pv=btn('btn alt','‹ Anterior',()=>exStep(CV.es-1));pv.disabled=CV.es===0;bn.append(pv);if(CV.es<EXS.length-1)bn.append(btn('btn',`${EXS[CV.es+1]} ›`,()=>exStep(CV.es+1)));box.append(bn)}
+
+/* ---------- actualizaciones automáticas (app de Android) ---------- */
+window.onNtUpdate=function(){const b=$('#upd');if(!b)return;
+ if(window.__ntApk&&window.NTApp&&window.__ntApk>window.NTApp.version()){$('#updT').textContent='Hay una versión nueva de la app para instalar.';$('#updB').textContent='Descargar';$('#updB').onclick=()=>{location.href=window.__ntApkUrl||'https://github.com'};b.hidden=false;return}
+ if(window.__ntUpd&&window.NTApp){$('#updT').textContent='Mejoras nuevas listas.';$('#updB').textContent='Actualizar ahora';$('#updB').onclick=()=>{if(HF.on)hfStop();window.NTApp.reload()};b.hidden=false}};
+if(window.__ntUpd||window.__ntApk)window.onNtUpdate();
+
+/* ---------- level, header, tabs ---------- */
+function setLevel(c){S.level=c;scene=null;save();$('#dlg').hidden=true;T.i=0;loadSentence(list()[0]);renderAll()}
+function renderHead(){const L=lvl();$('#lvlBtn').textContent=`${L.c} · ${L.n}`;const n=streak();$('#streak').textContent=n?`${n} ${n===1?'día':'días'}`:'empieza hoy';if(document.activeElement!==$('#name'))$('#name').value=S.name||''}
+function renderLevels(){const box=$('#lvls');box.textContent='';for(const L of LEVELS){const b=el('button','lv');b.type='button';b.setAttribute('aria-pressed',L.c===S.level);const h=el('b');h.append(el('i',null,L.c),document.createTextNode(L.n));b.append(h,el('span',null,L.d));b.onclick=()=>setLevel(L.c);box.append(b)}}
+$('#lvlBtn').onclick=()=>{renderLevels();$('#dlg').hidden=false;$('#dlgX').focus()};
+$('#dlgX').onclick=()=>{$('#dlg').hidden=true};$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
+$('#name').addEventListener('change',e=>{S.name=e.target.value.trim().slice(0,24);save()});
+const VIEWS={drive:'manos-libres',course:'curso',talk:'conversar',tone:'entonacion',book:'cuaderno'};
+function go(v,push){for(const k in VIEWS){$('#v-'+k).hidden=k!==v;$('#t-'+k).setAttribute('aria-selected',k===v)}if(v==='tone')drawMelody();if(v==='book')renderBook();if(v==='course')renderCourse();if(push!==false&&location.hash!=='#'+VIEWS[v])try{history.replaceState(null,'','#'+VIEWS[v])}catch(e){}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function fromHash(){const h=location.hash.slice(1);const v=Object.keys(VIEWS).find(k=>VIEWS[k]===h)||'drive';go(v,false)}
+window.addEventListener('hashchange',fromHash);
+function renderAll(){migrateCourse();if(!$('#v-course').hidden)renderCourse();renderHead();renderScn();renderChat();renderDrive();if(!T.cur||!T.label){T.i=Math.min(T.i,list().length-1);loadSentence(list()[Math.max(0,T.i)])}renderBook()}
+refreshSpeech();renderAll();fromHash();
+}
+</script>
+</body>
+</html>
