@@ -2,6 +2,8 @@ name: Compilar APK
 
 on:
   push:
+    paths-ignore:
+      - 'web/**'
   workflow_dispatch:
 
 permissions:
@@ -12,13 +14,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Descomprimir el proyecto
+      - name: Descomprimir el ZIP más nuevo
         run: |
-          Z=$(ls *.zip | head -1)
+          Z=$(git log -1 --diff-filter=AM --format= --name-only -- '*.zip' | grep -m1 '\.zip$' || true)
+          [ -z "$Z" ] && Z=$(ls *.zip | head -1 || true)
+          echo "Usando: $Z"
           unzip -q -o "$Z" -d src
           P=$(dirname "$(find src -name settings.gradle | head -1)")
           echo "PROJ=$P" >> "$GITHUB_ENV"
+
+      - name: Publicar la interfaz (la app se actualiza sola)
+        run: |
+          A="$PROJ/app/src/main/assets"
+          if [ -f "$A/version.json" ]; then
+            mkdir -p web
+            cp "$A/index.html" "$A/shim.js" "$A/version.json" web/
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add web
+            git diff --cached --quiet || { git commit -m "Actualizar Native Talk"; git push || echo "Aviso: no se pudo publicar la interfaz"; }
+          fi
 
       - uses: actions/setup-java@v4
         with:
