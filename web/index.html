@@ -272,12 +272,13 @@ fieldset.qq{border:0;padding:0;margin:0 0 20px;min-width:0}
   <div id="learnBits">
     <p class="small" id="learnInfo"></p>
     <label class="row toggle" for="unitSel">Lección <select id="unitSel"></select></label>
+    <label class="row toggle" for="lrate">Velocidad de Maya <select id="lrate"><option value="0.7">Muy lenta</option><option value="0.8">Lenta</option><option value="1">Normal</option><option value="1.15">Rápida</option></select></label>
     <h3 class="dh">Lo que puedes decir</h3>
     <dl class="cmds">
       <dt>“Repeat” o “Repite”</dt><dd>Maya repite la frase.</dd>
-      <dt>“Slower”</dt><dd>La dice más despacio.</dd>
+      <dt>“Más despacio” o “Slower”</dt><dd>Desde ahí Maya habla más despacio, y se queda así. “Más rápido” la regresa.</dd>
       <dt>“No sé” o “I don’t know”</dt><dd>Te da la respuesta para que la repitas. Si te quedas callado, también te ayuda.</dd>
-      <dt>“Next”</dt><dd>Pasa a la siguiente frase.</dd>
+      <dt>“Siguiente” o “Next”</dt><dd>Pasa a la siguiente frase. Si no lo dices, Maya no avanza hasta que la frase te salga.</dd>
       <dt>“Stop” o “Alto”</dt><dd>Termina. Tu avance se guarda.</dd>
     </dl>
     <p class="small">Son las mismas lecciones del Curso: primero lees la historia en casa y aquí practicas sus 6 frases clave por voz. Las escuchas y repites, Maya te pregunta cómo se dicen y al final tienen una mini plática. Al día siguiente repasas las que ya aprendiste.</p>
@@ -289,7 +290,7 @@ fieldset.qq{border:0;padding:0;margin:0 0 20px;min-width:0}
   <dl class="cmds">
     <dt>“Okay Maya”</dt><dd>Envía lo que dijiste. También sirve “ok respuesta” u “ok aplicación”.</dd>
     <dt>“Repite” o “Repeat”</dt><dd>Maya repite su última frase.</dd>
-    <dt>“Más lento” o “Slower”</dt><dd>La repite despacio.</dd>
+    <dt>“Más despacio” o “Slower”</dt><dd>Desde ahí Maya habla más despacio, y se queda así. “Más rápido” la regresa.</dd>
     <dt>“En español” o “In Spanish”</dt><dd>Te la traduce.</dd>
     <dt>“Borra” o “Start over”</dt><dd>Empiezas tu frase de nuevo.</dd>
     <dt>“Cambia de tema” o “New topic”</dt><dd>Otra situación de tu nivel.</dd>
@@ -372,7 +373,7 @@ fieldset.qq{border:0;padding:0;margin:0 0 20px;min-width:0}
     <select id="expl"><option value="auto">Automático</option><option value="es">Siempre en español</option><option value="en">Siempre en inglés</option></select>
     <label for="auto">Maya habla en voz alta al responder</label><input type="checkbox" id="auto">
     <label for="rate">Velocidad de la voz</label>
-    <select id="rate"><option value="0.8">Lenta</option><option value="1">Normal</option><option value="1.15">Rápida (nativa)</option></select>
+    <select id="rate"><option value="0.7">Muy lenta</option><option value="0.8">Lenta</option><option value="1">Normal</option><option value="1.15">Rápida (nativa)</option></select>
     <label for="voice" id="voiceL" hidden>Voz de Maya</label>
     <select id="voice" hidden><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
   </div>
@@ -469,8 +470,11 @@ let unlocked=false;
 const hasSpeech=()=>!!(tts||synth);
 function stopSpeak(){try{if(tts)tts.stop()}catch(e){}try{if(synth)synth.cancel()}catch(e){}}
 function pickVoice(){if(!synth)return null;const v=synth.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(x=>/samantha|google us|natural|aria|jenny/i.test(x.name))||v[0]||null}
-function speak(text,rate){const r=rate||+S.rate||1;if(!text)return;
- if(tts){tts.speak(String(text).slice(0,2000),{voice:S.voice,rate:Math.max(.7,Math.min(1.5,r)),language:'en'}).catch(e=>{if(e&&e.code==='not_granted'){tts=null;refreshSpeech();speak(text,rate)}});return}
+const RATES=[.7,.8,1,1.15];
+function spd(r){return Math.max(.5,Math.min(1.6,(r||1)*(+S.rate||1)))}
+const esRate=()=>(+S.rate||1)<1?.95:1.05;
+function speak(text,rate){const r=spd(rate);if(!text)return;
+ if(tts){tts.speak(String(text).slice(0,2000),{voice:S.voice,rate:r,language:'en'}).catch(e=>{if(e&&e.code==='not_granted'){tts=null;refreshSpeech();speak(text,rate)}});return}
  if(synth){try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;const v=pickVoice();if(v)u.voice=v;synth.speak(u)}catch(e){}}}
 function unlock(){if(unlocked||!synth||tts)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}
 document.addEventListener('pointerdown',unlock,{once:true});
@@ -741,7 +745,7 @@ $('#evalBtn').onclick=async()=>{const b=$('#evalBtn'),ev=$('#evalOut');if(S.rece
   const s=x=>typeof x==='string'?x:'';S.evalRes={level:s(v.level).toUpperCase().slice(0,2),why:s(v.why),strengths:(Array.isArray(v.strengths)?v.strengths:[]).filter(s).slice(0,3),focus:(Array.isArray(v.focus)?v.focus:[]).filter(s).slice(0,4)};save();showEval(S.evalRes)}
  catch(e){ev.textContent=errMsg(e)}b.disabled=false};
 $('#expl').onchange=e=>{S.expl=e.target.value;save()};$('#auto').onchange=e=>{S.auto=e.target.checked;save()};
-$('#rate').onchange=e=>{S.rate=+e.target.value;save()};$('#voice').onchange=e=>{S.voice=e.target.value;save();speak('Hi! This is my new voice.')};
+$('#rate').onchange=e=>{S.rate=+e.target.value;save();const l=$('#lrate');if(l)l.value=String(S.rate)};$('#voice').onchange=e=>{S.voice=e.target.value;save();speak('Hi! This is my new voice.')};
 let wipeArm=false;$('#wipe').onclick=e=>{const b=e.currentTarget;if(!wipeArm){wipeArm=true;b.textContent='Toca otra vez para borrar todo';setTimeout(()=>{wipeArm=false;b.textContent='Borrar mi progreso'},4000);return}
  wipeArm=false;b.textContent='Borrar mi progreso';S=Object.assign({},D,{level:S.level,name:S.name});save();renderAll()};
 
@@ -755,7 +759,8 @@ const CUT=/[\s,.;:!?¡¿-]*\b(?:o\.?\s?k\.?|okay|okey|oki|oquei)[\s,.]*\b(?:maya
 const PRE='^(?:'+WAKE+'\\s+)?(?:maya\\s+)?';
 const CMDS=[
  [new RegExp(PRE+'(?:repite|repitelo|repitemelo|repeat|repeat that|say that again|otra vez)$'),()=>hfRepeat(0)],
- [new RegExp(PRE+'(?:mas lento|mas despacio|despacio|slower|slowly|slow down)$'),()=>hfRepeat(.72)],
+ [new RegExp(PRE+'(?:(?:habla(?:me)? )?mas (?:lento|despacio)(?: por favor)?|despacio(?: por favor)?|slower|slowly|slow down|speak slower)$'),()=>hfSlower()],
+ [new RegExp(PRE+'(?:(?:habla(?:me)? )?mas rapido|velocidad normal|faster|speed up)$'),()=>hfFaster()],
  [new RegExp(PRE+'(?:en espanol|traduce|traducelo|traduccion|translate|in spanish)$'),()=>hfSpanish()],
  [new RegExp(PRE+'(?:borra|borralo|borrar|de nuevo|desde el principio|start over|delete that)$'),()=>hfClear()],
  [new RegExp(PRE+'(?:cambia de tema|cambiar de tema|otro tema|otra situacion|new topic|change topic|next topic)$'),()=>hfNext()],
@@ -776,8 +781,8 @@ function hfSay(segs,after){segs=segs.filter(x=>x&&x.t);const id=++HF.sayId;HF.st
  if(!segs.length){done();return}
  HF.lastSet=new Set(segs.flatMap(x=>x.t.split(/\s+/).map(key)).filter(Boolean));
  $('#dLive').textContent=segs.map(x=>x.t).join(' ');
- if(synth){try{synth.cancel()}catch(e){}let n=0;segs.forEach((x,i)=>{try{const u=new SpeechSynthesisUtterance(x.t);u.lang=x.l==='es'?'es-MX':'en-US';const v=voiceFor(x.l);if(v)u.voice=v;u.rate=x.r||(x.l==='en'?(+S.rate||1):1.05);if(i===segs.length-1){u.onend=done;u.onerror=done}synth.speak(u)}catch(e){}n+=x.t.length});HF.spT=setTimeout(done,n*110+4000);return}
- if(tts&&dict){HF.selfStop=true;const fin=()=>{if(HF.sayId!==id)return;hfResume();done()};const go=()=>{if(HF.sayId===id)tts.speak(segs.map(x=>({text:x.t,voice:S.voice,language:x.l,rate:x.r||(x.l==='en'?(+S.rate||1):1)}))).then(fin,fin)};dict.stop().then(go,go);return}
+ if(synth){try{synth.cancel()}catch(e){}let n=0;segs.forEach((x,i)=>{try{const u=new SpeechSynthesisUtterance(x.t);u.lang=x.l==='es'?'es-MX':'en-US';const v=voiceFor(x.l);if(v)u.voice=v;u.rate=x.l==='en'?spd(x.r):(x.r||esRate());if(i===segs.length-1){u.onend=done;u.onerror=done}synth.speak(u)}catch(e){}n+=x.t.length});HF.spT=setTimeout(done,n*110+4000);return}
+ if(tts&&dict){HF.selfStop=true;const fin=()=>{if(HF.sayId!==id)return;hfResume();done()};const go=()=>{if(HF.sayId===id)tts.speak(segs.map(x=>({text:x.t,voice:S.voice,language:x.l,rate:x.l==='en'?spd(x.r):(x.r||esRate())}))).then(fin,fin)};dict.stop().then(go,go);return}
  done()}
 function hfResume(){HF.selfStop=false;if(!HF.on)return;try{const p=dict.start();if(p&&p.catch)p.catch(()=>hfNeedTap())}catch(e){hfNeedTap()}}
 function hfListen(st,label){if(!HF.on)return;HF.state=st;HF.buf='';HF.part='';hfUI();beep(st==='repeat'||st==='lrep'?[523,784]:[660,880]);
@@ -809,10 +814,14 @@ function hfCheckRepeat(said){const xl=xlang(),A=HF.target.split(/\s+/).filter(Bo
  else if(HF.tries<1){HF.tries++;hfSay([{t:xl==='es'?'Casi. No te entendí:':'Almost. I didn’t catch:',l:xl},{t:miss.slice(0,3).join(', '),l:'en',r:.8},{t:xl==='es'?'Escucha otra vez.':'Listen again.',l:xl},{t:HF.target,l:'en',r:.8},{t:xl==='es'?'Repite.':'Your turn.',l:xl}],()=>hfListen('repeat'))}
  else hfSay([{t:xl==='es'?'Va mejorando. La guardé en tu cuaderno para practicarla después. Seguimos.':'Getting better. It’s saved in your notebook. Let’s keep going.',l:xl},{t:r.reply,l:'en'}],()=>hfListen('listen'))}
 function hfBack(){return HF.state==='repeat'?'repeat':'listen'}
+function setSpeed(dir){const cur=+S.rate||1;let i=RATES.findIndex(x=>Math.abs(x-cur)<.01);if(i<0)i=2;const j=Math.max(0,Math.min(RATES.length-1,i+dir));S.rate=RATES[j];save();for(const id of ['#rate','#lrate']){const sel=$(id);if(sel)sel.value=String(S.rate)}return j!==i}
+function words(t){return String(t).replace(/[.!?,]/g,'').split(/\s+/).filter(Boolean).join(', ')+'.'}
+function hfSlower(){const ch=setSpeed(-1),st=hfBack(),lt=lastTutor(),t=st==='repeat'?HF.target:lt&&lt.text;hfSay([{t:ch?'Listo, desde ahora hablo más despacio.':'Ya estoy en lo más despacio. Te la digo palabra por palabra.',l:'es'},...(t?[{t:ch?t:words(t),l:'en',r:.8}]:[])],()=>hfListen(st))}
+function hfFaster(){const ch=setSpeed(1),st=hfBack();hfSay([{t:ch?'Listo, hablo un poco más rápido.':'Ya estoy a velocidad de nativo.',l:'es'}],()=>hfListen(st))}
 function hfRepeat(rate){const st=hfBack(),lt=lastTutor(),t=st==='repeat'?HF.target:lt&&lt.text;if(!t){hfListen(st);return}hfSay([{t,l:'en',r:rate||undefined}],()=>hfListen(st))}
 function hfSpanish(){const st=hfBack(),lt=lastTutor();hfSay([{t:lt&&lt.es?lt.es:'Todavía no hay nada que traducir.',l:'es'}],()=>hfListen(st))}
 function hfClear(){const st=hfBack();hfSay([{t:'Listo, empieza de nuevo.',l:'es'}],()=>hfListen(st))}
-function hfHelp(){const st=hfBack();hfSay([{t:'Al terminar de hablar di',l:'es'},{t:'okay Maya.',l:'en'},{t:'También puedes decir: repite, más lento, en español, borra, cambia de tema, o alto para terminar.',l:'es'}],()=>hfListen(st))}
+function hfHelp(){const st=hfBack();hfSay([{t:'Al terminar de hablar di',l:'es'},{t:'okay Maya.',l:'en'},{t:'También puedes decir: repite, más despacio, más rápido, en español, borra, cambia de tema, o alto para terminar.',l:'es'}],()=>hfListen(st))}
 function hfNext(){const list=(SCN[S.level]||[]).concat([FREE]),i=list.indexOf(scene),sc=list.at((i+1)%list.length);hfSay([{t:'Cambiamos de tema: '+sc[0]+'.',l:'es'}],()=>hfScene(sc))}
 async function hfScene(sc){if(!HF.on)return;HF.state='thinking';hfUI();$('#dLive').textContent='Situación: '+sc[0];const r=await startScene(sc,true);if(!HF.on)return;
  if(r&&r.reply)hfSay([{t:r.reply,l:'en'}],()=>hfListen('listen'));else hfSay([{t:errMsg(r&&r.err),l:'es'}],()=>hfListen('listen'))}
@@ -854,16 +863,17 @@ const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','
 const numWords=n=>n<20?[NUMW[n]]:n<100?[TENS[Math.floor(n/10)]].concat(n%10?[NUMW[n%10]]:[]):String(n).split('').map(d=>NUMW[+d]);
 const CONTR={"i'm":"i am","you're":"you are","it's":"it is","that's":"that is","what's":"what is","where's":"where is","he's":"he is","she's":"she is","i'd":"i would","i'll":"i will","let's":"let us","don't":"do not","doesn't":"does not","can't":"can not","cannot":"can not","isn't":"is not","we're":"we are","they're":"they are","i've":"i have","o'clock":"oclock","gonna":"going to"};
 function cmpWords(s){const out=[];String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).forEach(w=>{w=w.replace(/^'+|'+$/g,'');if(/^\d+$/.test(w)){out.push(...numWords(+w));return}const c=CONTR[w];if(c)out.push(...c.split(' '));else if(w)out.push(w)});return out}
-function scoreSaid(target,said){const A=cmpWords(target),B=cmpWords(said);if(!A.length)return{pct:0,miss:[]};const ok=new Set(lcs(A,B).filter(o=>o[0]==='=').map(o=>o[1]));return{pct:ok.size/A.length,miss:String(target).split(/\s+/).filter((w,i)=>i<A.length&&!ok.has(i)).map(w=>w.replace(/[^A-Za-z0-9'’]/g,'')).filter(Boolean)}}
+function scoreSaid(target,said){const W=String(target).split(/\s+/).filter(Boolean),A=[],src=[];W.forEach((w,i)=>cmpWords(w).forEach(t=>{A.push(t);src.push(i)}));const B=cmpWords(said);if(!A.length)return{pct:0,miss:[]};const ok=new Set(lcs(A,B).filter(o=>o[0]==='=').map(o=>o[1]));const mi=new Set(src.filter((x,j)=>!ok.has(j)));return{pct:ok.size/A.length,miss:W.filter((w,i)=>mi.has(i)).map(w=>w.replace(/[^A-Za-z0-9'’]/g,'')).filter(Boolean)}}
 const LS=new Set(['lrep','lquiz','ldlg']);
 Object.assign(HFTXT,{lrep:'Repite',lquiz:'¿Cómo se dice?',ldlg:'Contesta en inglés'});
 const LCMDS=[
  [/^(?:repite|repitelo|repeat|repeat that|again|otra vez|one more time)$/,()=>learnRepeat(0)],
- [/^(?:mas lento|despacio|slower|slowly|slow down)$/,()=>learnRepeat(.7)],
+ [/^(?:(?:habla(?:me)? )?mas (?:lento|despacio)(?: por favor)?|despacio(?: por favor)?|slower|slow down|speak slower)$/,()=>learnSlower()],
+ [/^(?:(?:habla(?:me)? )?mas rapido|velocidad normal|faster|speed up)$/,()=>{const ch=setSpeed(1);hfSay([{t:ch?'Listo, un poco más rápido.':'Ya estoy a velocidad de nativo.',l:'es'}],()=>learnRepeat(0))}],
  [/^(?:no se|no say|nose|no lo se|i don'?t know|i do not know|dunno|help|ayuda|i forgot)$/,()=>learnReveal()],
- [/^(?:siguiente|next|skip|pasale)$/,()=>{markKnown(LN.cur,false);learnNext()}],
+ [/^(?:siguiente|next|skip|pasale|la siguiente)$/,()=>{markKnown(LN.cur,false);learnNext()}],
  [/^(?:alto|stop|termina|terminar|pausa|para)$/,()=>hfSay([{t:'Listo, terminamos por hoy. ¡Buen viaje!',l:'es'}],hfStop)]];
-let LN={plan:[],idx:0,cur:null,stage:0,tries:0,revealed:false,timer:0,unitMode:false,afterReview:false,last:[],lastState:'lrep',lastLabel:''};
+let LN={plan:[],idx:0,base:0,cur:null,stage:0,tries:0,fails:0,bu:null,idle:0,revealed:false,timer:0,unitMode:false,afterReview:false,last:[],lastState:'lrep',lastLabel:''};
 const unitAt=i=>i<CURR.length?CURR[i]:((S.units||[])[i-CURR.length]||null);
 const unitCount=()=>CURR.length+((S.units||[]).length);
 function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -872,27 +882,47 @@ function markKnown(it,good){if(!it)return;const en=it.type==='dlg'?it.a:it.en,es
  if(it.type==='teach'){if(!k.due)k.due=addDays(1)}else{k.b=good?Math.min(k.b+1,4):0;k.due=addDays([1,3,7,14,30][k.b])}S.known[k0]=k}
 function buildPlan(u){const plan=[],P=u.p.map(([en,es])=>({en,es}));for(let i=0;i<P.length;i+=3){const ch=P.slice(i,i+3);ch.forEach(x=>plan.push({type:'teach',...x}));const q=ch.slice(1).concat(ch.slice(0,1));q.forEach(x=>plan.push({type:'quiz',...x}))}
  (u.d||[]).forEach(([q,a],i)=>{const src=u.p.find(p=>key(p[0])===key(a));plan.push({type:'dlg',q,a,hint:src?src[1]:'',first:i===0})});return plan}
-function learnSay(segs,st,label){LN.last=segs;LN.lastState=st;LN.lastLabel=label;hfSay(segs,()=>{hfListen(st,label);if(st!=='lrep')armTimer(10000)})}
-function armTimer(ms){clearTimeout(LN.timer);LN.timer=setTimeout(()=>{if(HF.on&&(HF.state==='lquiz'||HF.state==='ldlg'))learnReveal()},ms)}
-function present(it){LN.cur=it;LN.stage=0;LN.tries=0;LN.revealed=false;
+const slowMs=ms=>(+S.rate||1)<1?Math.round(ms*1.4):ms;
+function learnSay(segs,st,label){LN.last=segs;LN.lastState=st;LN.lastLabel=label;hfSay(segs,()=>{hfListen(st,label);armTimer(slowMs(st==='lrep'?15000:10000))})}
+function armTimer(ms){clearTimeout(LN.timer);LN.timer=setTimeout(()=>{if(!HF.on)return;
+ if(HF.state==='lquiz'||HF.state==='ldlg'){learnReveal();return}
+ if(HF.state==='lrep'&&LN.idle<2){LN.idle++;hfSay([{t:'Te la repito:',l:'es'},{t:learnTarget(),l:'en',r:.8}],()=>{hfListen('lrep',LN.lastLabel);armTimer(slowMs(15000))})}},ms)}
+function present(it){LN.cur=it;LN.stage=0;LN.tries=0;LN.fails=0;LN.bu=null;LN.idle=0;LN.revealed=false;
  if(it.type==='teach'){const first=!Object.keys(S.known||{}).length&&LN.idx===0;learnSay([...(first?[{t:'Escucha la frase en español y luego en inglés. Después la repites.',l:'es'}]:[]),{t:it.es,l:'es'},{t:'En inglés se dice:',l:'es'},{t:it.en,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+it.en);return}
- if(it.type==='quiz'){learnSay([{t:it.review?'¿Te acuerdas? ¿Cómo se dice:':'¿Cómo se dice:',l:'es'},{t:it.es,l:'es'}],'lquiz','¿Cómo se dice? '+it.es);return}
+ if(it.type==='quiz'){learnSay([{t:it.again?'Otra vez esta: ¿cómo se dice:':it.review?'¿Te acuerdas? ¿Cómo se dice:':'¿Cómo se dice:',l:'es'},{t:it.es,l:'es'}],'lquiz','¿Cómo se dice? '+it.es);return}
  learnSay([...(it.first?[{t:'Ahora una mini plática. Yo te pregunto en inglés y tú contestas con lo que aprendiste.',l:'es'}]:[]),{t:it.q,l:'en',r:.9}],'ldlg','Contesta: '+it.q)}
-function learnTarget(){const it=LN.cur;return it?(it.type==='dlg'?it.a:it.en):''}
-function learnHear(text,fin){if(!fin){if(text){$('#dLive').textContent=text;if(HF.state!=='lrep')armTimer(7000)}return}
- clearTimeout(LN.timer);const n=nrm(text);if(!n)return;$('#dLive').textContent='Tú: '+text;
- for(const [re,fn] of LCMDS){if(re.test(n)){beep([440]);fn();return}}
+function fullTarget(){const it=LN.cur;return it?(it.type==='dlg'?it.a:it.en):''}
+function learnTarget(){return LN.bu?LN.bu.seq[LN.bu.k]:fullTarget()}
+function chunks(t){const ws=String(t).trim().split(/\s+/),segs=[];let cur=[];ws.forEach(w=>{cur.push(w);if(/[,;:]$/.test(w)){segs.push(cur);cur=[]}});if(cur.length)segs.push(cur);
+ const out=[];segs.forEach(sg=>{let n=sg.length;const sizes=[];while(n>3){sizes.unshift(2);n-=2}sizes.unshift(n);let i=0;sizes.forEach(z=>{out.push(sg.slice(i,i+z).join(' '));i+=z})});return out}
+function buildup(t){const c=chunks(t),seq=[];for(let i=c.length-1;i>=0;i--)seq.push(c.slice(i).join(' '));return seq}
+function fixSegs(said,r){if(!r.pct)return[{t:'No te entendí bien.',l:'es'}];const s=[{t:'Casi.',l:'es'}];const sd=String(said).trim();if(sd&&sd.length<=60)s.push({t:'Yo entendí:',l:'es'},{t:sd,l:'en',r:.85});if(r.miss.length)s.push({t:r.miss.length===1?'Te faltó:':'Te faltaron:',l:'es'},{t:r.miss.slice(0,3).join(', '),l:'en',r:.7});return s}
+function nudge(){return LN.fails===5?[{t:'Tranquilo, así se aprende. Seguimos hasta que te salga. Si prefieres pasar a la siguiente, di siguiente.',l:'es'}]:[]}
+function requeue(it){if(it.again||!LN.plan)return false;const k=key(fullTarget());if(LN.plan.slice(LN.idx+1).some(x=>x.type!=='teach'&&key(x.type==='dlg'?x.a:x.en)===k))return true;const c=it.type==='dlg'?{...it,first:false,again:1}:{type:'quiz',en:it.en,es:it.es,again:1};LN.plan.splice(Math.min(LN.plan.length,LN.idx+4),0,c);return true}
+function learnGot(it){markKnown(it,false);const rq=requeue(it);hfSay([{t:LN.fails>=3?'¡Eso! Ya te salió. Así se aprende.':'¡Eso! Ya te salió.',l:'es'},...(rq?[{t:'Al rato te la vuelvo a preguntar.',l:'es'}]:[])],learnNext)}
+function learnHear(text,fin){if(!fin){if(text){$('#dLive').textContent=text;if(HF.state==='lrep')clearTimeout(LN.timer);else armTimer(slowMs(7000))}return}
+ clearTimeout(LN.timer);const n=nrm(text);if(!n)return;LN.idle=0;$('#dLive').textContent='Tú: '+text;
+ const tg=learnTarget();if(!(tg&&scoreSaid(tg,text).pct>=.7))for(const [re,fn] of LCMDS){if(re.test(n)){beep([440]);fn();return}}
  learnAnswer(text)}
 function learnAnswer(said){const it=LN.cur;if(!it)return;beep([520]);const target=learnTarget(),r=scoreSaid(target,said),good=r.pct>=.7;
- if(it.type==='teach'&&LN.stage===0&&good){LN.stage=1;learnSay([{t:praise('es'),l:'es'},{t:'Ahora a velocidad normal:',l:'es'},{t:target,l:'en',r:1},{t:'Repite.',l:'es'}],'lrep','Repite: '+target);return}
- if(good){markKnown(it,!LN.revealed);hfSay([{t:LN.stage===1&&it.type==='teach'?'¡Eso! Ya la tienes.':praise('es'),l:'es'}],learnNext);return}
- if(it.type==='teach'&&LN.stage===1){markKnown(it,true);hfSay([{t:'Bien. La vamos a repasar.',l:'es'}],learnNext);return}
- LN.tries++;
- if(LN.tries<=2){const segs=[{t:LN.revealed||it.type==='teach'?'Casi.':'Se dice así:',l:'es'}];if(r.miss.length&&r.pct>0)segs.push({t:'Fíjate en:',l:'es'},{t:r.miss.slice(0,2).join(', '),l:'en',r:.75});segs.push({t:target,l:'en',r:.8},{t:'Repite.',l:'es'});LN.revealed=true;learnSay(segs,'lrep','Repite: '+target);return}
- markKnown(it,false);hfSay([{t:'Va mejorando. La repasamos después.',l:'es'}],learnNext)}
-function learnReveal(){const it=LN.cur;if(!it)return;const target=learnTarget();LN.revealed=true;learnSay([{t:it.type==='dlg'?'Puedes contestar:':'Se dice:',l:'es'},{t:target,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+target)}
-function learnRepeat(rate){const segs=LN.last.filter(x=>x.l==='en').map(x=>({...x,r:rate||x.r}));if(!segs.length){hfListen(LN.lastState,LN.lastLabel);return}hfSay(segs,()=>{hfListen(LN.lastState,LN.lastLabel);if(LN.lastState!=='lrep')armTimer(10000)})}
-function learnNext(){LN.idx++;if(LN.unitMode){S.lp=LN.idx}save();learnStep()}
+ if(LN.bu){const B=LN.bu;
+  if(good){B.k++;B.f=0;if(B.k<B.seq.length){const nx=B.seq[B.k],last=B.k===B.seq.length-1;learnSay([{t:praise('es'),l:'es'},{t:last?'Ahora toda la frase:':'Ahora un poco más:',l:'es'},{t:nx,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+nx);return}
+   LN.bu=null;learnGot(it);return}
+  B.f++;LN.fails++;learnSay([...fixSegs(said,r),...(B.f>=2?[{t:'Palabra por palabra:',l:'es'},{t:words(target),l:'en',r:.7}]:[{t:'Escucha:',l:'es'},{t:target,l:'en',r:.7}]),{t:'Repite.',l:'es'},...nudge()],'lrep','Repite: '+target);return}
+ if(good){
+  if(it.type==='teach'&&LN.stage===0&&!LN.tries){LN.stage=1;learnSay([{t:praise('es'),l:'es'},{t:(+S.rate||1)<1?'Otra vez, un poco más rápido:':'Ahora a velocidad normal:',l:'es'},{t:target,l:'en',r:1},{t:'Repite.',l:'es'}],'lrep','Repite: '+target);return}
+  if(LN.tries||LN.revealed){learnGot(it);return}
+  markKnown(it,true);hfSay([{t:it.type==='teach'?'¡Eso! Ya la tienes.':praise('es'),l:'es'}],learnNext);return}
+ LN.tries++;LN.fails++;
+ if(it.type!=='teach'&&!LN.revealed){LN.revealed=true;learnSay([...(r.pct>0?fixSegs(said,r):[]),{t:it.type==='dlg'?'Puedes contestar:':'Se dice así:',l:'es'},{t:target,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+target);return}
+ if(LN.tries>=2&&cmpWords(target).length>=4){const seq=buildup(target);if(seq.length>1){LN.bu={seq,k:0,f:0};learnSay([...fixSegs(said,r),{t:'Vamos por partes, empezando por el final. Repite:',l:'es'},{t:seq[0],l:'en',r:.75}],'lrep','Repite: '+seq[0]);return}}
+ const ww=LN.tries>=3;learnSay([...fixSegs(said,r),{t:ww?'Palabra por palabra:':'Escucha:',l:'es'},{t:ww?words(target):target,l:'en',r:Math.max(.6,.85-.1*LN.tries)},{t:'Repite.',l:'es'},...nudge()],'lrep','Repite: '+target)}
+function learnReveal(){const it=LN.cur;if(!it)return;const target=learnTarget();LN.revealed=true;LN.bu=LN.bu||null;learnSay([{t:it.type==='dlg'?'Puedes contestar:':'Se dice:',l:'es'},{t:target,l:'en',r:.8},{t:'Repite.',l:'es'}],'lrep','Repite: '+target)}
+function learnRepeat(rate){const st=LN.lastState,it=LN.cur;const segs=st==='lrep'?[{t:learnTarget(),l:'en',r:rate||.8}]:st==='ldlg'&&it?[{t:it.q,l:'en',r:rate||.9}]:LN.last.filter(x=>x.l==='es').slice(-1);if(!segs.length||!segs[0].t){hfListen(st,LN.lastLabel);return}hfSay(segs,()=>{hfListen(st,LN.lastLabel);armTimer(slowMs(st==='lrep'?15000:10000))})}
+function learnSlower(){const ch=setSpeed(-1),st=LN.lastState,it=LN.cur,t=learnTarget(),segs=[{t:ch?'Listo, desde ahora hablo más despacio.':'Ya estoy en lo más despacio. Palabra por palabra:',l:'es'}];
+ if(st==='lrep')segs.push({t:ch?t:words(t),l:'en',r:.8});else if(st==='ldlg'&&it)segs.push({t:ch?it.q:words(it.q),l:'en',r:.9});else segs.push(...LN.last.filter(x=>x.l==='es').slice(-1));
+ hfSay(segs,()=>{hfListen(st,LN.lastLabel);armTimer(slowMs(st==='lrep'?15000:10000))})}
+function learnNext(){const a=LN.cur&&LN.cur.again;LN.idx++;if(!a)LN.base=(LN.base||0)+1;if(LN.unitMode){S.lp=LN.base}save();learnStep()}
 function learnStep(){if(!HF.on)return;const it=LN.plan[LN.idx];
  if(it){present(it);return}
  if(LN.afterReview){LN.afterReview=false;startUnitPlan(true);return}
@@ -900,7 +930,7 @@ function learnStep(){if(!HF.on)return;const it=LN.plan[LN.idx];
  hfSay([{t:'Terminamos el repaso. ¡Buen trabajo!',l:'es'}],hfStop)}
 function startUnitPlan(announce){const u=unitAt(S.lu||0);
  if(!u){makeUnit();return}
- LN.plan=buildPlan(u);LN.idx=Math.min(S.lp||0,LN.plan.length);LN.unitMode=true;renderLearnInfo();
+ LN.plan=buildPlan(u);LN.idx=Math.min(S.lp||0,LN.plan.length);LN.base=LN.idx;LN.unitMode=true;renderLearnInfo();
  if(announce)hfSay([{t:`Lección ${uName(S.lu||0)}: ${dot(u.t)}`,l:'es'}],learnStep);else learnStep()}
 function learnUnitDone(){const n=(S.lu||0)+1,u=unitAt(S.lu||0),un=uName(n-1);S.lu=n;S.lp=0;markDay();save();renderLearnInfo();const nx=unitAt(n);
  hfSay([{t:`¡Terminaste la lección ${un}: ${u?u.t:''}!`,l:'es'},...(nx?[{t:`Sigue la lección ${uName(n)}: ${dot(nx.t)}`,l:'es'}]:[])],()=>startUnitPlan(false))}
@@ -911,17 +941,18 @@ async function makeUnit(){if(!HF.on)return;HF.state='thinking';hfUI();$('#dLive'
   if(p.length<3)throw{code:'parse'};const d=(Array.isArray(v.d)?v.d:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string').slice(0,3);
   S.units=(S.units||[]).concat([{t:typeof v.t==='string'&&v.t?v.t.slice(0,40):topic,p,d}]);save();renderLearnInfo();startUnitPlan(true)}
  catch(e){hfSay([{t:errMsg(e),l:'es'},{t:'Mientras tanto, repasamos lo que ya sabes.',l:'es'}],()=>{const ks=Object.values(S.known||{}).slice(0,6);LN.plan=ks.map(k=>({type:'quiz',en:k.en,es:k.es,review:1}));LN.idx=0;LN.unitMode=false;LN.afterReview=false;if(!LN.plan.length){hfStop();return}learnStep()})}}
-function learnBegin(){clearTimeout(LN.timer);LN={plan:[],idx:0,cur:null,stage:0,tries:0,revealed:false,timer:0,unitMode:false,afterReview:false,last:[],lastState:'lrep',lastLabel:''};
+function learnBegin(){clearTimeout(LN.timer);LN={plan:[],idx:0,base:0,cur:null,stage:0,tries:0,fails:0,bu:null,idle:0,revealed:false,timer:0,unitMode:false,afterReview:false,last:[],lastState:'lrep',lastLabel:''};
  const due=dueReviews(),u=unitAt(S.lu||0),intro=[{t:'Modo desde cero. Escucha y repite. Aquí no tienes que decir okay Maya.',l:'es'}];
  if(due.length){intro.push({t:'Primero repasamos lo que ya aprendiste.',l:'es'});LN.plan=due.map(k=>({type:'quiz',en:k.en,es:k.es,review:1}));LN.afterReview=true;hfSay(intro,learnStep);return}
  if(u)intro.push({t:`Lección ${uName(S.lu||0)}: ${dot(u.t)}`,l:'es'});hfSay(intro,()=>startUnitPlan(false))}
 function renderLearnInfo(){const box=$('#learnInfo');if(!box)return;const lu=S.lu||0,u=unitAt(lu),known=Object.keys(S.known||{}).length,due=dueReviews().length;
  box.textContent=(u?`Vas en la lección ${uName(lu)}: ${dot(u.t)}`:'Terminaste las lecciones básicas: Maya prepara lecciones nuevas.')+` Sabes ${known} ${known===1?'frase':'frases'}`+(due?` y hoy repasas ${due}.`:'.');
  const sel=$('#unitSel');sel.textContent='';for(let i=0;i<unitCount();i++){const o=el('option',null,`${uName(i)} · ${unitAt(i).t}`);o.value=i;sel.append(o)}const o=el('option',null,'Lección nueva con Maya');o.value=unitCount();sel.append(o);sel.value=String(Math.min(lu,unitCount()));
- sel.disabled=HF.on;document.querySelectorAll('.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===S.hfMode);b.disabled=HF.on});
+ sel.disabled=HF.on;$('#lrate').value=String(+S.rate||1);document.querySelectorAll('.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===S.hfMode);b.disabled=HF.on});
  $('#talkBits').hidden=S.hfMode!=='talk';$('#learnBits').hidden=S.hfMode!=='learn'}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(HF.on)return;S.hfMode=b.dataset.m;save();renderDrive()});
 $('#unitSel').onchange=e=>{S.lu=+e.target.value;S.lp=0;save();renderLearnInfo()};
+$('#lrate').onchange=e=>{S.rate=+e.target.value;save();$('#rate').value=String(S.rate)};
 
 /* ---------- Curso: lecciones que empiezan con lectura ---------- */
 const CLV=[
@@ -946,8 +977,8 @@ const uName=i=>{const u=unitAt(i);return u&&u.id?u.id:String(i+1)};
 function migrateCourse(){if(S.cv===2)return;const map=[0,1,2,4,6,8,14,16,12,20,18,22],lu=S.lu||0;if(lu>0)S.lu=lu<12?map[lu]:COURSE.length+(lu-12);S.lp=0;S.cv=2;save()}
 function hsh(s){let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h}
 function order(seed,n){const h=hsh(seed),o=[...Array(n).keys()],r=h%n,a=o.slice(r).concat(o.slice(0,r));return (h>>3)&1?a.reverse():a}
-function sayP(text,rate){return new Promise(res=>{const r=rate||+S.rate||1,t=setTimeout(res,String(text).length*130+3500),fin=()=>{clearTimeout(t);res()};
- if(tts){tts.speak(String(text),{voice:S.voice,rate:Math.max(.7,Math.min(1.5,r)),language:'en'}).then(fin,fin);return}
+function sayP(text,rate){return new Promise(res=>{const r=spd(rate),t=setTimeout(res,String(text).length*130/r+3500),fin=()=>{clearTimeout(t);res()};
+ if(tts){tts.speak(String(text),{voice:S.voice,rate:r,language:'en'}).then(fin,fin);return}
  if(synth){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;const v=pickVoice();if(v)u.voice=v;u.onend=fin;u.onerror=fin;synth.speak(u)}catch(e){fin()}return}
  fin()})}
 function cStop(){cTok++;if(!HF.on)stopSpeak();document.querySelectorAll('#course .on').forEach(x=>x.classList.remove('on'))}
