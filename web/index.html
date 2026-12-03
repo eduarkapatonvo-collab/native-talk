@@ -278,6 +278,8 @@ fieldset.qq{border:0;padding:0;margin:0 0 20px;min-width:0}
       <dt>“Repeat” o “Repite”</dt><dd>Maya repite la frase.</dd>
       <dt>“Más despacio” o “Slower”</dt><dd>Desde ahí Maya habla más despacio, y se queda así. “Más rápido” la regresa.</dd>
       <dt>“No sé” o “I don’t know”</dt><dd>Te da la respuesta para que la repitas. Si te quedas callado, también te ayuda.</dd>
+      <dt>“Repite la clase”</dt><dd>Empieza la lección otra vez desde el principio. Si lo dices justo al terminar una, repite la que acabas de terminar.</dd>
+      <dt>“Clase anterior”</dt><dd>Regresa a la lección anterior.</dd>
       <dt>“Siguiente” o “Next”</dt><dd>Pasa a la siguiente frase. Si no lo dices, Maya no avanza hasta que la frase te salga.</dd>
       <dt>“Stop” o “Alto”</dt><dd>Termina. Tu avance se guarda.</dd>
     </dl>
@@ -867,6 +869,8 @@ function scoreSaid(target,said){const W=String(target).split(/\s+/).filter(Boole
 const LS=new Set(['lrep','lquiz','ldlg']);
 Object.assign(HFTXT,{lrep:'Repite',lquiz:'¿Cómo se dice?',ldlg:'Contesta en inglés'});
 const LCMDS=[
+ [/^(?!(?:\S+\s+){8})(?=.*\b(?:clase|leccion|lesson)\b)(?=.*(?:anterior|pasada|previous|last))/,()=>learnRestart(true)],
+ [/^(?!(?:\S+\s+){8})(?:(?=.*\b(?:clase|leccion|lesson)\b)(?=.*(?:repit|repet|otra vez|de nuevo|empez|reinici|again|repeat|principio|start))|(?:desde el principio|empieza de nuevo|empezar de nuevo|start over)$)/,()=>learnRestart(false)],
  [/^(?:repite|repitelo|repeat|repeat that|again|otra vez|one more time)$/,()=>learnRepeat(0)],
  [/^(?:(?:habla(?:me)? )?mas (?:lento|despacio)(?: por favor)?|despacio(?: por favor)?|slower|slow down|speak slower)$/,()=>learnSlower()],
  [/^(?:(?:habla(?:me)? )?mas rapido|velocidad normal|faster|speed up)$/,()=>{const ch=setSpeed(1);hfSay([{t:ch?'Listo, un poco más rápido.':'Ya estoy a velocidad de nativo.',l:'es'}],()=>learnRepeat(0))}],
@@ -932,8 +936,11 @@ function startUnitPlan(announce){const u=unitAt(S.lu||0);
  if(!u){makeUnit();return}
  LN.plan=buildPlan(u);LN.idx=Math.min(S.lp||0,LN.plan.length);LN.base=LN.idx;LN.unitMode=true;renderLearnInfo();
  if(announce)hfSay([{t:`Lección ${uName(S.lu||0)}: ${dot(u.t)}`,l:'es'}],learnStep);else learnStep()}
-function learnUnitDone(){const n=(S.lu||0)+1,u=unitAt(S.lu||0),un=uName(n-1);S.lu=n;S.lp=0;markDay();save();renderLearnInfo();const nx=unitAt(n);
- hfSay([{t:`¡Terminaste la lección ${un}: ${u?u.t:''}!`,l:'es'},...(nx?[{t:`Sigue la lección ${uName(n)}: ${dot(nx.t)}`,l:'es'}]:[])],()=>startUnitPlan(false))}
+function learnRestart(back){clearTimeout(LN.timer);const cur=S.lu||0,fresh=LN.unitMode&&(LN.base||0)===0&&LN.prevLu===cur-1,i=back?cur-1:(fresh?LN.prevLu:cur);
+ if(i<0){S.lp=0;save();LN.afterReview=false;hfSay([{t:'Esta es la primera lección. La empezamos desde el principio.',l:'es'}],()=>startUnitPlan(true));return}
+ S.lu=i;S.lp=0;LN.prevLu=null;LN.afterReview=false;save();renderLearnInfo();hfSay([{t:i===cur?'Va, repetimos la lección desde el principio.':(back?'Va, regresamos a la lección ':'Va, repetimos la lección ')+uName(i)+'.',l:'es'}],()=>startUnitPlan(true))}
+function learnUnitDone(){const n=(S.lu||0)+1,u=unitAt(S.lu||0),un=uName(n-1);LN.prevLu=n-1;S.lu=n;S.lp=0;markDay();save();renderLearnInfo();const nx=unitAt(n);
+ hfSay([{t:`Terminaste la lección ${un}: ${u?dot(u.t):''}`,l:'es'},{t:'Si quieres repetirla, di: repite la clase.',l:'es'},...(nx?[{t:`Sigue la lección ${uName(n)}: ${dot(nx.t)}`,l:'es'}]:[])],()=>startUnitPlan(false))}
 async function makeUnit(){if(!HF.on)return;HF.state='thinking';hfUI();$('#dLive').textContent='Preparando una lección nueva…';const n=unitCount()+1,topic=MORE_TOPICS.at((n-CURR.length-1)%MORE_TOPICS.length);
  const known=Object.values(S.known||{}).slice(-40).map(k=>k.en).join(' | ');
  try{const v=await ask(`Create lesson ${n} of a spoken American English course for a Mexican Spanish speaker who started from zero. Topic: ${topic}. They already know: ${known}. Give 6 new, very common, natural phrases (max 7 words each) with natural Mexican Spanish translations, and 2 dialog turns where a native speaker asks a short question ("q") and the learner answers with one of the new phrases ("a"). Return ONLY JSON: {"t":"topic in Spanish","p":[["English","Español"]],"d":[["question","answer"]]}`);
